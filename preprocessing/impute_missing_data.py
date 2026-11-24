@@ -65,4 +65,4 @@ def load_imputed_data(filepath: str, display_logs=None) -> pd.DataFrame:
 def write_imputed_data(filepath_in: str, filepath_out: str):
     df_imputed = load_imputed_data(filepath_in)
 
-    df_imputed.to_csv(filepath_out)
+    df_imputed.to_csv(filepath_out, index=False)
