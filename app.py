@@ -1,8 +1,8 @@
 from dash import Dash, html, dcc, Input, Output, callback
 import views.survival as survival, views.placeholder as placeholder, views.details as details
 import views.clinical_profile as clinical_profile
-from views.overview import variable_overview
-from views.mutation_tables import mutation_table
+from views.sidebar.overview import variable_overview
+from views.sidebar.mutation_tables import mutation_table
 import pandas as pd
 from preprocessing.impute_missing_data import write_imputed_data
 

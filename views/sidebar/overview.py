@@ -20,10 +20,10 @@ df = df.copy() # To avoid warnings about fragmentation
 # SIDEBAR : VARIABLE OVERVIEW
 # --------------------------------------------------
 
-type_data_names = ["Clinical attributes", "mRNA Z-scores", "Gene Mutations"]
+type_data_names = ["Clinical attributes", "mRNA Z-scores"]
 type_data = {"Clinical attributes": df.columns[:31].tolist(), 
                 "mRNA Z-scores": sorted(df.columns[31:520].tolist()), 
-                # "Gene Mutations": sorted(df.columns[520:].tolist()) TODO : maybe decomment?
+                # "Gene Mutations": sorted(df.columns[520:].tolist()) TODO : maybe decomment? (then add in type_data_names Gene mutations)
                 }
     # The last two are sorted by alphabetical order for convenience, as there are many of them
     # The first one is not, as they already seem sorted by "precision" (first the age...)
@@ -66,18 +66,18 @@ def get_distribution(type_attribute, column_name):
     if get_variable_kind(type_attribute, column_name) == "categorical":
         return get_distribution_categorical(column_name)
     else:
-        return get_distribution_numerical(column_name)
+        return get_distribution_numerical(type_attribute, column_name)
 
-def get_distribution_numerical(column_name):
+def get_distribution_numerical(type_attribute, column_name):
     fig = px.histogram(
         df,
         x=column_name,
         nbins=30,       # TODO : change that later
         labels={column_name: column_name},
     )
-
+    xaxis_title = display_names[column_name] + " z-scores" if type_attribute == "mRNA Z-scores" else display_names[column_name]
     fig.update_layout(
-        xaxis_title=display_names[column_name],
+        xaxis_title=xaxis_title,
         yaxis_title="Count",
         showlegend=False,
     )
@@ -110,7 +110,6 @@ def get_distribution_categorical(column_name):
     )
 
     return fig
-# TODO : the visualisation representation of the distribution
 
 # --------------------------
 # Variable statistics
@@ -132,6 +131,7 @@ def get_stats_numerical(column_name):
     stats_dict["Mean"] = round(column_vals.mean(), 2)
     stats_dict["Median"] = round(column_vals.median(), 2)
     stats_dict["Standard deviation"] = round(column_vals.std(), 2)
+    stats_dict["Skewness"] = round(column_vals.skew(), 2)
     stats_dict["Min"] = column_vals.min()
     stats_dict["Max"] = column_vals.max()
     stats_dict["Range"] = round(stats_dict["Max"] - stats_dict["Min"], 2)       # Floating-point precision can make 0.00..01 appears
