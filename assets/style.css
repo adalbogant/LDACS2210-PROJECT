@@ -37,7 +37,36 @@ body {
     margin: 0;
 }
 
-.active-filters {
+#active-filters-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.filter-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 4px 3px 10px;
+    font-size: 12px;
+    background: #e3eef4;
+    color: #2C6E91;
+    border-radius: 12px;
+}
+
+.filter-badge-close {
+    border: none;
+    background: transparent;
+    color: inherit;
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+    border-radius: 50%;
+}
+.filter-badge-close:hover { background: #2C6E91; color: white; }
+
+.active-filters-banner {
     flex: 1;
     display: flex;
     align-items: center;
@@ -45,12 +74,12 @@ body {
     min-width: 0;
 }
 
-#active-filters {
+/* TODO : remove ?#active-filters {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: 8px;
-}
+} */
 
 .empty-filters {
     color: #888;

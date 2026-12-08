@@ -8,15 +8,15 @@ class VariableOverviewFigures():
     def __init__(self, data_utils:DataUtils):
         self.data = data_utils
 
-    def fig_distribution(self, type_attribute, column_name):
+    def fig_distribution(self, df, type_attribute, column_name):
         if self.data.get_variable_kind(type_attribute, column_name) == "categorical":
-            return self.fig_distribution_categorical(column_name)
+            return self.fig_distribution_categorical(df, column_name)
         else:
-            return self.fig_distribution_numerical(type_attribute, column_name)
+            return self.fig_distribution_numerical(df, type_attribute, column_name)
 
-    def fig_distribution_numerical(self, type_attribute, column_name):
+    def fig_distribution_numerical(self, df, type_attribute, column_name):
         fig = px.histogram(
-            self.data.df,
+            df,
             x=column_name,
             nbins=30,       # TODO : change that later
             labels={column_name: column_name},  # TODO :display names here ?
@@ -26,12 +26,14 @@ class VariableOverviewFigures():
             xaxis_title=xaxis_title,
             yaxis_title="Count",
             showlegend=False,
+            dragmode="select",
+            selectdirection="h"
         )
 
         return fig
 
-    def fig_distribution_categorical(self, column_name):
-        proportions = self.data.df[column_name].value_counts(normalize=True, dropna=False)
+    def fig_distribution_categorical(self, df, column_name):
+        proportions = df[column_name].value_counts(normalize=True, dropna=False)
 
         categories = [str(value) for value in proportions.index]
 
@@ -56,18 +58,19 @@ class VariableOverviewFigures():
 
         return fig
 
-    def get_stats(self, type_attribute, column_name):
-
+    def get_stats(self, df, type_attribute, column_name):
+        if df.empty:
+            return {"# Observations" : 0}
         if self.data.get_variable_kind(type_attribute, column_name) == "categorical":
-            return self.get_stats_clinical_categorical(column_name)
+            return self.get_stats_clinical_categorical(df, column_name)
         else:
-            return self.get_stats_numerical(column_name)
+            return self.get_stats_numerical(df, column_name)
 
 
-    def get_stats_numerical(self, column_name):
+    def get_stats_numerical(self, df, column_name):
         # No missing numerical values (the missing ones are imputed for ease of computation)
         stats_dict = {}
-        column_vals = self.data.df[column_name]
+        column_vals = df[column_name]
 
         stats_dict["# Observations"] = len(column_vals)
         stats_dict["Mean"] = round(column_vals.mean(), 2)
@@ -83,14 +86,14 @@ class VariableOverviewFigures():
         return stats_dict
 
 
-    def get_stats_clinical_categorical(self, column_name):
+    def get_stats_clinical_categorical(self, df, column_name):
         stats_dict = {}
-        column_vals = self.data.df[column_name]
+        column_vals = df[column_name]
 
         stats_dict["# Observations"] = len(column_vals)
         stats_dict["# Categories"] = len(column_vals.unique())
         stats_dict["Mode"] = ", ".join([str(mode_name) for mode_name in column_vals.mode().tolist()])
-        stats_dict["Mode frequency"] = round((column_vals == stats_dict["Mode"][0]).sum() / stats_dict["# Observations"], 2)
+        stats_dict["Mode frequency"] = round((column_vals == column_vals.mode()[0]).sum() / stats_dict["# Observations"], 2)
         # TODO : number of missing values ?
 
         return stats_dict
@@ -172,7 +175,7 @@ class VariableOverviewVisualisation():
                 children=[
                     html.H3("Statistics"),
                     html.Div(id="overview-stats", children=[
-                        self.layout_stats_table(self.figure_maker.get_stats(self.default_type_data, self.default_column_name))
+                        self.layout_stats_table(self.figure_maker.get_stats(self.data.df, self.default_type_data, self.default_column_name))
                     ]),  # Will be filled by the callback function
                 ]
             ),

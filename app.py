@@ -3,8 +3,10 @@ from views.sidebar.overview import VariableOverviewVisualisation
 from views.sidebar.mutation_tables import MutationTableVisualisation
 from views.basic_graphs import BasicGraphsVisualisation
 import views.callbacks as cb
+import views.filtering as flt
 from utils_class.data_utils import DataUtils
 from utils_class.layout_utils import LayoutUtils
+from utils_class.filter_utils import FilterManager
 
 
 # ----------------------
@@ -20,13 +22,29 @@ app.title = "METABRIC Dashboard"
 # Initialisations
 data_and_utils = DataUtils(FILEPATH, FILEPATH_IMPUTED)
 layout_utils = LayoutUtils(data_and_utils)
+filter_manager = FilterManager(data_and_utils)
 basic_graphs_views = BasicGraphsVisualisation(data_and_utils, layout_utils)
 variable_overview_views = VariableOverviewVisualisation(data_and_utils, layout_utils)
 mutation_table_view = MutationTableVisualisation(data_and_utils)
 
 # Callbacks
-cb.register_basic_graphs_callbacks(app, basic_graphs_views.figure_maker)
-cb.register_overview_callbacks(app, variable_overview_views)
+cb.register_basic_graphs_callbacks(basic_graphs_views.figure_maker, filter_manager)
+cb.register_overview_callbacks(variable_overview_views, filter_manager)
+
+# Filters
+filters_store = dcc.Store(
+                    id="active-filters",
+                    data={
+                        "clinical": {},
+                        "clinical_ranges": {},
+                        "mrna_ranges": {},
+                        "genes": []
+                    },
+                    storage_type="memory"       # Filters kept during navigation between tabs
+                )
+
+# Filtering
+flt.register_filter_callbacks(data_and_utils)
 
 # --------------------------------------------------
 # HEADER
@@ -38,11 +56,11 @@ header = html.Div(
         html.H2("METABRIC DASHBOARD"),
 
         html.Div(
-            className="active-filters",
+            className="active-filters-banner",
             children=[
                 html.Span("Active filters :"),
                 html.Div(
-                    id="active-filters",
+                    id="active-filters-badges",
                     children=[
                         html.Span(
                             "No active filters",
@@ -185,6 +203,7 @@ zscores = html.Div(
 app.layout = html.Div(
     className="dashboard",
     children=[
+        filters_store,      # TODO : change where it is
         header,
 
         html.Div(

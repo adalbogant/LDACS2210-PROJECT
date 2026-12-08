@@ -8,23 +8,27 @@ class BasicGraphsFigures():
     def __init__(self, data_utils: DataUtils):
         self.data = data_utils
 
-    def fig_stacked_normalised_bar_chart(self, column_x, column_color, barnorm, bargap=0.1):
+    def fig_stacked_normalised_bar_chart(self, df, column_x, column_color, barnorm, bargap=0.1):
         # barnorm : percent for normalised ; "" for real proportions
     
-        figure = px.histogram(self.data.df, x=column_x, color=column_color, barmode="stack", 
+        figure = px.histogram(df, x=column_x, color=column_color, barmode="stack", 
                                 labels={column_color: self.data.display_names.get(column_color, column_color)})
-    
+
+        yaxis_title = "Percentage" if barnorm == "percent" else "Count"
+
         figure.update_layout(
             barnorm=barnorm,
             bargap=bargap,
             xaxis_title=self.data.display_names.get(column_x, column_x),
-            yaxis_title="Proportions"
+            yaxis_title=yaxis_title
         )
+        if barnorm == "percent":
+            figure.update_yaxes(ticksuffix="%")
     
         return figure
 
-    def fig_boxplot_categorical(self, column_x, column_y, column_color=None):
-        figure = px.box(self.data.df, x=column_x, y=column_y, color=column_color, labels={column_color: self.data.display_names.get(column_color, column_color)})
+    def fig_boxplot_categorical(self, df, column_x, column_y, column_color=None):
+        figure = px.box(df, x=column_x, y=column_y, color=column_color, labels={column_color: self.data.display_names.get(column_color, column_color)})
 
         figure.update_layout(
                 xaxis_title=self.data.display_names.get(column_x, column_x),
@@ -41,8 +45,7 @@ class BasicGraphsVisualisation():
 
     def layout_stacked_normalised_bar_chart(self, column_x="cohort", column_color="pam50_+_claudin-low_subtype", barnorm="percent", bargap=0.1):
         # The radio name : type of barnorm
-        # TODO : better name than proportion for when we represent to percentage (not normalised)
-        barnorm_normalised_stacked = {"percent": "Normalised", "": "Proportional"}
+        barnorm_normalised_stacked = {"percent": "Normalised", "": "Absolute"}
         return html.Div(
             className="visualization-card wide-card",
             children=[
@@ -56,7 +59,7 @@ class BasicGraphsVisualisation():
                 ),
                 dcc.Graph(
                     id="stacked-normalised-bar-chart",
-                    figure=self.figure_maker.fig_stacked_normalised_bar_chart(column_x, column_color, barnorm, bargap)
+                    figure=self.figure_maker.fig_stacked_normalised_bar_chart(self.data.df, column_x, column_color, barnorm, bargap)
                 ),
             ]
         )
@@ -75,7 +78,7 @@ class BasicGraphsVisualisation():
                     ),
                     dcc.Graph(
                         id="boxplot",
-                        figure=self.figure_maker.fig_boxplot_categorical(column_x, column_y, column_color)
+                        figure=self.figure_maker.fig_boxplot_categorical(self.data.df, column_x, column_y, column_color)
                     ),
                 ]
             )

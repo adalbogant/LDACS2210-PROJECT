@@ -1,5 +1,27 @@
 # LDACS2210-PROJECT
 LDACS2210 - Information Visualisation project
+Authors: GARLEMENT Louis & RENCELOT Maëlle
+
+# Notes on formats
+The filters format is : 
+filters = {
+    "clinical": {
+        "cohort": [1, 4]
+    },
+    "clinical_ranges": {
+        "age_at_diagnosis": {"min": 45, "max": 65}
+    },
+    "mrna_ranges": {
+        "ESR1": {"min": -1.5, "max": 2.0},
+        "ERBB2": {"min": -2.0, "max": 1.0}
+    },
+    "genes": ["TP53", "PIK3CA"]
+}
+
+Combination of filters:
+1. Multiple values / ranges for the same column -> combined with OR
+2. Different columns -> combined with AND
+3. Mutations (genes) -> keep patients that presents at least one mutation of this gene
 
 ## Evidemment
 1. Histogramme des age at diagnostic

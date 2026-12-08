@@ -31,7 +31,7 @@ class MutationTableVisualisation():
     def get_gene_options(self):
         options = []
 
-        for gene in genes:
+        for gene in self.data.df_genes:
             stats = self.mutation_data.get_gene_stats(gene)
 
             label = html.Div(
