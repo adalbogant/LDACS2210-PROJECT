@@ -58,12 +58,15 @@ def get_variable_kind(type_attribute, column_name):
 
     raise ValueError(f"Unknown attribute type: {type_attribute}")
 
-def column_name_display_name(df, last_clinical):
+def column_name_display_name(df, last_clinical, last_zscores):
     display_names = {col_name: col_name for col_name in df.columns}
 
     for clinical_attribute in df.columns[:last_clinical]:
         # Split on '_', join with ' ' and capitalize the first letter
         display_names[clinical_attribute] = (" ".join(clinical_attribute.split("_"))).capitalize()
+    for gene_mut in df.columns[last_zscores:]:
+        # Remove the suffix _mut to the gene
+        display_names[gene_mut] = gene_mut.split("_")[0]
 
     return display_names
 

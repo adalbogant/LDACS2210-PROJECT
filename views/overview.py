@@ -28,7 +28,7 @@ type_data = {"Clinical attributes": df.columns[:31].tolist(),
     # The last two are sorted by alphabetical order for convenience, as there are many of them
     # The first one is not, as they already seem sorted by "precision" (first the age...)
     # TODO : maybe the genes should not be in the overview
-display_names = column_name_display_name(df, 31)
+display_names = column_name_display_name(df, 31, 520)
 
 # ------------------------------
 # Variable selection
@@ -147,7 +147,7 @@ def get_stats_clinical_categorical(column_name):
 
     stats_dict["# Observations"] = len(column_vals)
     stats_dict["# Categories"] = len(column_vals.unique())
-    stats_dict["Mode"] = column_vals.mode().tolist()
+    stats_dict["Mode"] = ", ".join([str(mode_name) for mode_name in column_vals.mode().tolist()])
     stats_dict["Mode frequency"] = round((column_vals == stats_dict["Mode"][0]).sum() / stats_dict["# Observations"], 2)
     # TODO : number of missing values ?
 

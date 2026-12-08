@@ -2,6 +2,7 @@ from dash import Dash, html, dcc, Input, Output, callback
 import views.survival as survival, views.placeholder as placeholder, views.details as details
 import views.clinical_profile as clinical_profile
 from views.overview import variable_overview
+from views.mutation_tables import mutation_table
 import pandas as pd
 from preprocessing.impute_missing_data import write_imputed_data
 
@@ -63,74 +64,9 @@ header = html.Div(
 )
 
 
-
-# --------------------------------------------------
-# SIDEBAR : MUTATED GENES
-# --------------------------------------------------
-
-gene_selector = html.Div(
-    className="gene-selector",
-    children=[
-        html.H3("Mutated genes"),
-
-        html.Div(
-            className="gene-table-header",
-            children=[
-                html.Span("Gene"),
-                html.Span("# mutations"),
-                html.Span("# patients"),
-                html.Span("Freq."),
-            ]
-        ),
-
-        dcc.Checklist(
-            id="gene-checklist",
-            options=[
-                {
-                    "label": gene,
-                    "value": gene
-                }
-                for gene in genes
-            ],
-            value=[],
-            className="gene-checklist"
-        )
-    ]
-)
-
-
 # --------------------------------------------------
 # SIDEBAR
 # --------------------------------------------------
-
-# TODO : remove
-# sidebar = html.Aside(
-#     className="sidebar",
-#     # TODO : variable_overview est déjà un DIV donc je vois pas trop pourquoi ça marche mieux
-#     children=[
-#         dcc.Tab(
-#             label="Variable overview",
-#             value="overview",
-#             className="sidebar-tab",
-#             selected_className="sidebar-tab-selected",
-#             children=html.Div(
-#                 className="sidebar-panel",
-#                 children=variable_overview
-#             )
-#         ),
-
-#         dcc.Tab(
-#             label="Mutated genes",
-#             value="genes",
-#             className="sidebar-tab",
-#             selected_className="sidebar-tab-selected",
-#             children=html.Div(
-#                 className="sidebar-panel",
-#                 children=gene_selector
-#             )
-#         )
-#     ]
-# )
 
 sidebar = html.Aside(
     className="sidebar",
@@ -159,7 +95,7 @@ sidebar = html.Aside(
                     selected_className="sidebar-tab-selected",
                     children=html.Div(
                         className="sidebar-panel",
-                        children=gene_selector
+                        children=mutation_table
                     )
                 )
             ]
