@@ -34,8 +34,9 @@ display_names = column_name_display_name(df, 31, 520)
 # Variable selection
 # ------------------------------
 # Dropdowns to select the variable for which we want basic information
+# TODO : put the layout_dropdown in basic_graphs to a layout_utils, then use it here
 variable_selection = html.Div(
-        className="dropdown-container",
+        className="dropdown-sidebar-container",
         children=[
             dcc.Dropdown(
                 id="attribute-dropdown",
@@ -62,13 +63,13 @@ variable_selection = html.Div(
 # --------------------------
 # Variable distribution
 # --------------------------
-def get_distribution(type_attribute, column_name):
+def fig_distribution(type_attribute, column_name):
     if get_variable_kind(type_attribute, column_name) == "categorical":
-        return get_distribution_categorical(column_name)
+        return fig_distribution_categorical(column_name)
     else:
-        return get_distribution_numerical(type_attribute, column_name)
+        return fig_distribution_numerical(type_attribute, column_name)
 
-def get_distribution_numerical(type_attribute, column_name):
+def fig_distribution_numerical(type_attribute, column_name):
     fig = px.histogram(
         df,
         x=column_name,
@@ -84,10 +85,9 @@ def get_distribution_numerical(type_attribute, column_name):
 
     return fig
 
-def get_distribution_categorical(column_name):
+def fig_distribution_categorical(column_name):
     proportions = df[column_name].value_counts(normalize=True, dropna=False)
 
-    # Convert categories to strings for display
     categories = [str(value) for value in proportions.index]
 
     fig = px.bar(
@@ -165,8 +165,8 @@ def layout_stats():
 
 
 # Variable overview : put together the variable selection, the statistics & the visualisation
-
-variable_overview = html.Div(
+def layout_variable_overview():
+    return html.Div(
     className="variable-overview",
     children=[
         html.H3("Variable overview"),
@@ -184,6 +184,7 @@ variable_overview = html.Div(
                             id="histogram-title"
                         ),
                         dcc.Graph(
+                            # Figure fixed by the callback
                             id="overview-graph",
                             className="graph-placeholder",
                             config={"displayModeBar": False},
@@ -227,7 +228,7 @@ def update_variable_dropdown(selected_attribute):
 def update_variable_overview(selected_attribute, selected_variable):
 
     # Update distribution graph
-    fig = get_distribution(selected_attribute, selected_variable)
+    fig = fig_distribution(selected_attribute, selected_variable)
 
     # Update statistics
     stats = get_stats(selected_attribute, selected_variable)

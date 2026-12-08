@@ -1,8 +1,9 @@
 from dash import Dash, html, dcc, Input, Output, callback
 import views.survival as survival, views.placeholder as placeholder, views.details as details
 import views.clinical_profile as clinical_profile
-from views.sidebar.overview import variable_overview
+from views.sidebar.overview import layout_variable_overview
 from views.sidebar.mutation_tables import mutation_table
+from views.basic_graphs import layout_stacked_normalised_bar_chart, layout_boxplot
 import pandas as pd
 from preprocessing.impute_missing_data import write_imputed_data
 
@@ -85,7 +86,7 @@ sidebar = html.Aside(
                     selected_className="sidebar-tab-selected",
                     children=html.Div(
                         className="sidebar-panel",
-                        children=variable_overview
+                        children=layout_variable_overview()
                     )
                 ),
                 dcc.Tab(
@@ -126,6 +127,9 @@ clinical_profile = html.Div(
                 html.Div(id="pam50-graph", className="graph-placeholder")
             ]
         ),
+
+        layout_stacked_normalised_bar_chart(df),
+        layout_boxplot(df),
 
         html.Div(
             className="visualization-card wide-card",

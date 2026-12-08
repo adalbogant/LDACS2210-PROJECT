@@ -1,8 +1,7 @@
 from dash import html, dcc
 
-# Return, for a column name of the dataset (clinical attributes only), if it is categorical or numerical
-def get_clinical_attribute_clinical_numerical(column_name):
-    categorical_names = [
+def list_categorical_names():
+    return [
         "type_of_breast_surgery",
         "cancer_type",
         "cancer_type_detailed",
@@ -29,7 +28,8 @@ def get_clinical_attribute_clinical_numerical(column_name):
         "death_from_cancer"
     ]
 
-    numerical_names = [
+def list_numerical_names():
+    return [
         "patient_id",   # TODO : maybe remove, it is not relevant
         "age_at_diagnosis",
         "lymph_nodes_examined_positive",
@@ -38,6 +38,12 @@ def get_clinical_attribute_clinical_numerical(column_name):
         "overall_survival_months",
         "tumor_size",
     ]
+
+# Return, for a column name of the dataset (clinical attributes only), if it is categorical or numerical
+def get_clinical_attribute_clinical_numerical(column_name):
+    categorical_names = list_categorical_names()
+
+    numerical_names = list_numerical_names()
 
     if column_name in categorical_names:
         return "categorical"
