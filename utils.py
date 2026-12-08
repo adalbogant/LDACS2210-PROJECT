@@ -1,4 +1,5 @@
 from dash import html, dcc
+# TODO : garbage file ; to remove
 
 def list_categorical_names():
     return [
@@ -56,7 +57,7 @@ def get_variable_kind(type_attribute, column_name):
     if type_attribute == "Clinical attributes":
         return get_clinical_attribute_clinical_numerical(column_name)
 
-    elif type_attribute == "mRNA Z-scores":
+    elif type_attribute == "mRNA z-scores":
         return "numerical"
 
     elif type_attribute == "Gene Mutations":

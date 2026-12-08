@@ -1,35 +1,32 @@
-from dash import Dash, html, dcc, Input, Output, callback
-import views.survival as survival, views.placeholder as placeholder, views.details as details
-import views.clinical_profile as clinical_profile
-from views.sidebar.overview import layout_variable_overview
-from views.sidebar.mutation_tables import mutation_table
-from views.basic_graphs import layout_stacked_normalised_bar_chart, layout_boxplot
-import pandas as pd
-from preprocessing.impute_missing_data import write_imputed_data
+from dash import Dash, html, dcc
+from views.sidebar.overview import VariableOverviewVisualisation
+from views.sidebar.mutation_tables import MutationTableVisualisation
+from views.basic_graphs import BasicGraphsVisualisation
+import views.callbacks as cb
+from utils_class.data_utils import DataUtils
+from utils_class.layout_utils import LayoutUtils
 
+
+# ----------------------
+# DATA
+# ----------------------
 
 FILEPATH = "data/METABRIC.csv"
 FILEPATH_IMPUTED = "data/METABRIC_imputed.csv"
 
-#### IMPORT DATASET WITH IMPUTED VALUES ####
-try:
-    df = pd.read_csv(FILEPATH_IMPUTED, low_memory=False)
-except FileNotFoundError:
-    write_imputed_data(FILEPATH, FILEPATH_IMPUTED)
-    df = pd.read_csv(FILEPATH_IMPUTED)
-df = df.copy() # To avoid warnings about fragmentation
-
 app = Dash()
 app.title = "METABRIC Dashboard"
 
-# --------------------------------------------------
-# DATA (temporary placeholders)
-# --------------------------------------------------
+# Initialisations
+data_and_utils = DataUtils(FILEPATH, FILEPATH_IMPUTED)
+layout_utils = LayoutUtils(data_and_utils)
+basic_graphs_views = BasicGraphsVisualisation(data_and_utils, layout_utils)
+variable_overview_views = VariableOverviewVisualisation(data_and_utils, layout_utils)
+mutation_table_view = MutationTableVisualisation(data_and_utils)
 
-clinical_attributes = df.columns[:31]
-zscores = df.columns[31:520]
-genes = df.columns[520:]
-
+# Callbacks
+cb.register_basic_graphs_callbacks(app, basic_graphs_views.figure_maker)
+cb.register_overview_callbacks(app, variable_overview_views)
 
 # --------------------------------------------------
 # HEADER
@@ -86,7 +83,7 @@ sidebar = html.Aside(
                     selected_className="sidebar-tab-selected",
                     children=html.Div(
                         className="sidebar-panel",
-                        children=layout_variable_overview()
+                        children=variable_overview_views.layout_variable_overview()
                     )
                 ),
                 dcc.Tab(
@@ -96,7 +93,7 @@ sidebar = html.Aside(
                     selected_className="sidebar-tab-selected",
                     children=html.Div(
                         className="sidebar-panel",
-                        children=mutation_table
+                        children=mutation_table_view.layout_mutation_table()
                     )
                 )
             ]
@@ -128,8 +125,8 @@ clinical_profile = html.Div(
             ]
         ),
 
-        layout_stacked_normalised_bar_chart(df),
-        layout_boxplot(df),
+        basic_graphs_views.layout_stacked_normalised_bar_chart(),
+        basic_graphs_views.layout_boxplot(),
 
         html.Div(
             className="visualization-card wide-card",
