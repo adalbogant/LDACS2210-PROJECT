@@ -30,32 +30,34 @@ type_data = {"Clinical attributes": df.columns[:31].tolist(),
     # TODO : maybe the genes should not be in the overview
 display_names = column_name_display_name(df, 31)
 
-
-# Variable selection : select the variable for which we want basic information
+# ------------------------------
+# Variable selection
+# ------------------------------
+# Dropdowns to select the variable for which we want basic information
 variable_selection = html.Div(
-            className="dropdown-container",
-            children=[
-                dcc.Dropdown(
-                    id="attribute-dropdown",
-                    options=[
-                        {"label": attr, "value": attr}
-                        for attr in type_data_names
-                    ],
-                    value=type_data_names[0],       # As dictionary keys are not subscriptable, we keep a list name
-                    clearable=False,
-                ),
+        className="dropdown-container",
+        children=[
+            dcc.Dropdown(
+                id="attribute-dropdown",
+                options=[
+                    {"label": attr, "value": attr}
+                    for attr in type_data_names
+                ],
+                value=type_data_names[0],       # As dictionary keys are not subscriptable, we keep a list name
+                clearable=False,
+            ),
 
-                dcc.Dropdown(
-                    id="variable-dropdown",
-                    options=[
-                        {"label": display_names[attr], "value": attr}
-                        for attr in type_data[type_data_names[0]]
-                    ],
-                    value=type_data[type_data_names[0]][0],
-                    clearable=False,
-                )
-            ]
-        )
+            dcc.Dropdown(
+                id="variable-dropdown",
+                options=[
+                    {"label": display_names[attr], "value": attr}
+                    for attr in type_data[type_data_names[0]]
+                ],
+                value=type_data[type_data_names[0]][0],
+                clearable=False,
+            )
+        ]
+    )
 
 # --------------------------
 # Variable distribution
@@ -230,9 +232,19 @@ def update_variable_overview(selected_attribute, selected_variable):
     # Update statistics
     stats = get_stats(selected_attribute, selected_variable)
 
-    stats_components = [
-        html.Div(f"{label} : {value}")
-        for label, value in stats.items()
-    ]
+    # Tr for Table Row
+    # Td for Table Data cell
+    stats_components = html.Table(
+        [
+            html.Tbody([
+                html.Tr([
+                    html.Td(label, className="stats-label"),
+                    html.Td(str(value), className="stats-value")
+                ])
+                for label, value in stats.items()
+            ])
+        ],
+        className="stats-table"
+    )
 
     return fig, stats_components
