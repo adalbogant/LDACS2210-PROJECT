@@ -1,10 +1,10 @@
 from dash import Dash, html, dcc, Input, Output, callback
 import views.survival as survival, views.placeholder as placeholder, views.details as details
 import views.clinical_profile as clinical_profile
+from views.overview import variable_overview
 import pandas as pd
 from preprocessing.impute_missing_data import write_imputed_data
 
-# Inspiration from https://github.com/plotly/dash-sample-apps/tree/main/apps/dash-financial-report 
 
 FILEPATH = "data/METABRIC.csv"
 FILEPATH_IMPUTED = "data/METABRIC_imputed.csv"
@@ -19,22 +19,6 @@ df = df.copy() # To avoid warnings about fragmentation
 
 app = Dash()
 app.title = "METABRIC Dashboard"
-
-# app.layout = html.Div(
-#     [dcc.Location(id="url", refresh=False), html.Div(id="page-content")]
-# )
-
-# # Update page
-# @app.callback(Output("page-content", "children"), [Input("url", "pathname")])
-# def display_page(pathname):
-#     if pathname == "/dash-metabric-dashboard/clinical-profile":
-#         return clinical_profile.create_layout(app)
-#     elif pathname == "/dash-metabric-dashboard/survival":
-#         return survival.create_layout(app)
-#     elif pathname =="/dash-metabric-dashboard/details":
-#         return details.create_layout(app)
-#     else:
-#         return placeholder.create_layout(app)
 
 # --------------------------------------------------
 # DATA (temporary placeholders)
@@ -79,76 +63,6 @@ header = html.Div(
 )
 
 
-# --------------------------------------------------
-# SIDEBAR : VARIABLE OVERVIEW
-# --------------------------------------------------
-
-variable_overview = html.Div(
-    className="variable-overview",
-    children=[
-        html.H3("Variable overview"),
-
-        html.Div(
-            className="dropdown-container",
-            children=[
-                dcc.Dropdown(
-                    id="attribute-dropdown",
-                    options=[
-                        {"label": attr, "value": attr}
-                        for attr in clinical_attributes
-                    ],
-                    value=clinical_attributes[0],
-                    clearable=False,
-                    placeholder="Clinical attribute"
-                ),
-
-                dcc.Dropdown(
-                    id="variable-dropdown",
-                    options=[
-                        {"label": attr, "value": attr}
-                        for attr in clinical_attributes
-                    ],
-                    value=clinical_attributes[0],
-                    clearable=False,
-                    placeholder="Select variable"
-                )
-            ]
-        ),
-
-        html.Div(
-            className="overview-content",
-            children=[
-                html.Div(
-                    className="histogram-container",
-                    children=[
-                        html.H4(
-                            "Distribution",
-                            id="histogram-title"
-                        ),
-                        html.Div(
-                            id="overview-graph",
-                            className="graph-placeholder"
-                        )
-                    ]
-                ),
-
-                html.Div(
-                    className="stats-container",
-                    children=[
-                        html.H3("STATS"),
-                        html.Div("Min : XXX"),
-                        html.Div("Max : XXX"),
-                        html.Div("Mean : XXX"),
-                        html.Div("Std dev : XXX"),
-                        html.Div("Median : XXX"),
-                        html.Div("Mode : XXX"),
-                    ]
-                )
-            ]
-        )
-    ]
-)
-
 
 # --------------------------------------------------
 # SIDEBAR : MUTATED GENES
@@ -189,11 +103,67 @@ gene_selector = html.Div(
 # SIDEBAR
 # --------------------------------------------------
 
+# TODO : remove
+# sidebar = html.Aside(
+#     className="sidebar",
+#     # TODO : variable_overview est déjà un DIV donc je vois pas trop pourquoi ça marche mieux
+#     children=[
+#         dcc.Tab(
+#             label="Variable overview",
+#             value="overview",
+#             className="sidebar-tab",
+#             selected_className="sidebar-tab-selected",
+#             children=html.Div(
+#                 className="sidebar-panel",
+#                 children=variable_overview
+#             )
+#         ),
+
+#         dcc.Tab(
+#             label="Mutated genes",
+#             value="genes",
+#             className="sidebar-tab",
+#             selected_className="sidebar-tab-selected",
+#             children=html.Div(
+#                 className="sidebar-panel",
+#                 children=gene_selector
+#             )
+#         )
+#     ]
+# )
+
 sidebar = html.Aside(
     className="sidebar",
     children=[
-        variable_overview,
-        gene_selector
+        dcc.Tabs(
+            id="sidebar-tabs",
+            value="overview",
+            parent_className="sidebar-tabs",        # Global container (tabs + content)
+            className="sidebar-tab-bar",            # Tabs (names)
+            content_className="sidebar-tab-content",  # Content of a tab
+            children=[
+                dcc.Tab(
+                    label="Variable overview",
+                    value="overview",
+                    className="sidebar-tab",
+                    selected_className="sidebar-tab-selected",
+                    children=html.Div(
+                        className="sidebar-panel",
+                        children=variable_overview
+                    )
+                ),
+                dcc.Tab(
+                    label="Mutated genes",
+                    value="genes",
+                    className="sidebar-tab",
+                    selected_className="sidebar-tab-selected",
+                    children=html.Div(
+                        className="sidebar-panel",
+                        children=gene_selector
+                    )
+                )
+            ]
+        )
     ]
 )
 
