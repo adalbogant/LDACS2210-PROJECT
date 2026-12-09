@@ -1,7 +1,10 @@
 from dash import Dash, html, dcc
+from clustering.kmeans import KMeansClustering
+from dimensionality_reduction.pca_reduced_data_utils import PCAReducedDataUtils
 from views.sidebar.overview import VariableOverviewVisualisation
 from views.sidebar.mutation_tables import MutationTableVisualisation
 from views.basic_graphs import BasicGraphsVisualisation
+from views.zscores_views import ClusteringVisualisation
 import views.callbacks as cb
 import views.filtering as flt
 from utils_class.data_utils import DataUtils
@@ -26,6 +29,13 @@ filter_manager = FilterManager(data_and_utils)
 basic_graphs_views = BasicGraphsVisualisation(data_and_utils, layout_utils)
 variable_overview_views = VariableOverviewVisualisation(data_and_utils, layout_utils)
 mutation_table_view = MutationTableVisualisation(data_and_utils)
+zscores_views = ClusteringVisualisation(data_and_utils)
+
+# TODO (maybe remove this section?) Data manipulation --> Interactions are not entirely clear, adding the dropdowns will be technical
+pca_reduction = PCAReducedDataUtils(data_and_utils)
+kmeans_clustering = KMeansClustering(n_clusters=5)
+kmeans_clustering.fit(pca_reduction.X_clustering)
+
 
 # Callbacks
 cb.register_basic_graphs_callbacks(basic_graphs_views.figure_maker, filter_manager)
@@ -182,6 +192,7 @@ zscores = html.Div(
                 )
             ]
         ),
+        zscores_views.layout_scatter_2d("scatterplot-clustering", pca_reduction.get_matrix_xd_zcores(), kmeans_clustering.labels, f"Cluster (TODO : how, which param?)"),
 
         html.Div(
             className="visualization-card wide-card",
@@ -210,7 +221,6 @@ app.layout = html.Div(
         html.Div(
             className="dashboard-body",
             children=[
-                sidebar,
 
                 html.Main(
                     className="main-content",
@@ -227,15 +237,27 @@ app.layout = html.Div(
                                     value="clinical",
                                     className="tab",
                                     selected_className="tab-selected",
-                                    children=clinical_profile
+                                    children=html.Div(
+                                        className="clinical-layout",
+                                        children=[
+                                            sidebar,
+                                            html.Div(
+                                                className="clinical-main",
+                                                children=clinical_profile
+                                            )
+                                        ]
+                                    )
                                 ),
 
                                 dcc.Tab(
-                                    label="Z-scores",
+                                    label="mRNA z-scores",
                                     value="zscores",
                                     className="tab",
                                     selected_className="tab-selected",
-                                    children=zscores
+                                    children=html.Div(
+                                        className="zscores-content",
+                                        children=zscores
+                                    )
                                 )
                             ]
                         )

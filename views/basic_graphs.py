@@ -89,9 +89,12 @@ class BasicGraphsVisualisation():
     def layout_stacked_normalised_bar_chart(self, column_x="cohort", column_color="pam50_+_claudin-low_subtype", barnorm="percent", bargap=0.1):
         # The radio name : type of barnorm
         barnorm_normalised_stacked = {"percent": "Normalised", "": "Absolute"}
+        title = f"{"Normalised percentage" if barnorm == "percent" else "Number"} of patients by {self.data.display_names.get(column_x, column_x)},\
+                     stacked by {self.data.display_names.get(column_color, column_color)}"
         return html.Div(
             className="visualization-card wide-card",
             children=[
+                html.H3(title),
                 html.Div(
                     className='parameters-stacked-normalised-bar-chart',
                     children=[
@@ -111,6 +114,9 @@ class BasicGraphsVisualisation():
         return html.Div(
                 className="visualization-card wide-card",
                 children=[
+                    html.H3(f"Boxplot of {self.data.display_names.get(column_y, column_y)}\
+                             according to {self.data.display_names.get(column_x, column_x)},\
+                                  grouped by {self.data.display_names.get(column_color, column_color)}"),
                     html.Div(
                         className='parameters-stacked-normalised-bar-chart',
                         children=[

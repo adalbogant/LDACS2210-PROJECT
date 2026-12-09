@@ -1,7 +1,7 @@
 from sklearn.cluster import DBSCAN
 
 class DBSCANClustering():
-    def __init__(self, radius_neighbour, size_neigh, metric="euclidian"):
+    def __init__(self, radius_neighbour, size_neigh, metric="euclidean"):
         self.radius_neighbour = radius_neighbour    # The max distance for points to be considered "close"
         self.size_neigh = size_neigh                # The number of neighbours to be a core point
         self.metric = metric
