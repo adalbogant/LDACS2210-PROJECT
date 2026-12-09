@@ -90,15 +90,15 @@ sidebar = html.Aside(
         dcc.Tabs(
             id="sidebar-tabs",
             value="overview",
-            parent_className="sidebar-tabs",        # Global container (tabs + content)
-            className="sidebar-tab-bar",            # Tabs (names)
-            content_className="sidebar-tab-content",  # Content of a tab
+            parent_className="tabs-container",        # Global container (tabs + content)
+            className="tabs-bar",            # Tabs (names)
+            content_className="tabs-content",  # Content of a tab
             children=[
                 dcc.Tab(
                     label="Variable overview",
                     value="overview",
-                    className="sidebar-tab",
-                    selected_className="sidebar-tab-selected",
+                    className="tab",
+                    selected_className="tab-selected",
                     children=html.Div(
                         className="sidebar-panel",
                         children=variable_overview_views.layout_variable_overview()
@@ -107,8 +107,8 @@ sidebar = html.Aside(
                 dcc.Tab(
                     label="Mutated genes",
                     value="genes",
-                    className="sidebar-tab",
-                    selected_className="sidebar-tab-selected",
+                    className="tab",
+                    selected_className="tab-selected",
                     children=html.Div(
                         className="sidebar-panel",
                         children=mutation_table_view.layout_mutation_table()
@@ -218,16 +218,23 @@ app.layout = html.Div(
                         dcc.Tabs(
                             id="dashboard-tabs",
                             value="clinical",
+                            parent_className="tabs-container",
+                            className="tabs-bar",
+                            content_className="tabs-content",
                             children=[
                                 dcc.Tab(
                                     label="Clinical profile",
                                     value="clinical",
+                                    className="tab",
+                                    selected_className="tab-selected",
                                     children=clinical_profile
                                 ),
 
                                 dcc.Tab(
                                     label="Z-scores",
                                     value="zscores",
+                                    className="tab",
+                                    selected_className="tab-selected",
                                     children=zscores
                                 )
                             ]

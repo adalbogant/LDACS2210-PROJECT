@@ -74,13 +74,6 @@ body {
     min-width: 0;
 }
 
-/* TODO : remove ?#active-filters {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-} */
-
 .empty-filters {
     color: #888;
     font-size: 13px;
@@ -91,6 +84,88 @@ body {
     background: transparent;
     font-size: 22px;
     cursor: pointer;
+}
+
+/* TABS */
+
+/* Global container */
+.tabs-container {
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+}
+
+/* Tab names bar */
+.tabs-bar {
+    flex: 0 0 auto;
+    display: flex;
+    width: 100%;
+    border-bottom: 1px solid #ccc;
+}
+
+/* Individual tabs */
+.tab {
+    flex: 1;
+    text-align: center;
+    padding: 12px 5px;
+    font-size: 13px;
+    border: none !important;
+    background-color: transparent !important;
+    color: #777;
+}
+
+/* Selected tab */
+.tab-selected {
+    color: #2C6E91 !important;
+    font-weight: 600;
+    border-bottom: 2px solid #2C6E91 !important;
+}
+
+/* Tab content */
+.tabs-content {
+    flex: 1 1 0;
+    min-height: 0;
+}
+
+/* SIDEBAR TABS */
+
+.sidebar .tabs-container {
+    height: 100%;
+}
+
+.sidebar .tabs-content {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.sidebar-panel {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+/* MAIN TABS */
+
+.main-content {
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 10px;
+}
+
+.main-content .tabs-container {
+    height: 100%;
+}
+
+.main-content .tabs-content {
+    overflow-y: auto;
+    overflow-x: hidden;
 }
 
 
