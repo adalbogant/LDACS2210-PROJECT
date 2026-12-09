@@ -145,6 +145,7 @@ clinical_profile = html.Div(
 
         basic_graphs_views.layout_stacked_normalised_bar_chart(),
         basic_graphs_views.layout_boxplot(),
+        basic_graphs_views.layout_kaplan_meier(),
 
         html.Div(
             className="visualization-card wide-card",
@@ -203,7 +204,7 @@ zscores = html.Div(
 app.layout = html.Div(
     className="dashboard",
     children=[
-        filters_store,      # TODO : change where it is
+        filters_store,
         header,
 
         html.Div(

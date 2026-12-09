@@ -365,6 +365,7 @@ body {
 .visualization-card h3 {
     font-size: 16px;
     margin-top: 0;
+    border-radius: 2;
 }
 
 .wide-card {

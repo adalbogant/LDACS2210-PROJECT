@@ -7,10 +7,11 @@ class FilterManager:
     def __init__(self, data_utils: DataUtils):
         self.data = data_utils
 
-    def apply_filters(self, filters, exclude=()):
+    def apply_filters(self, filters, exclude=(), df=None):
         # Exclude : exclude the filtering for some columns
-        # e.g. if we filter based on the graph for Cohort, we don't want that graph to be modified
-        df = self.data.df
+        # e.g. if we filter based on the graph for Cohort, we don't want that graph to be 
+        if df is None:
+            df = self.data.df
         mask = pd.Series(True, index=df.index)
 
         # Clinical categorical filters

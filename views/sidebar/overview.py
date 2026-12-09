@@ -1,5 +1,6 @@
 from dash import html, dcc
 import plotly.express as px
+import textwrap
 from utils_class.data_utils import DataUtils
 from utils_class.layout_utils import LayoutUtils
 
@@ -20,11 +21,12 @@ class VariableOverviewFigures():
             x=column_name,
             nbins=30,       # TODO : change that later
             labels={column_name: column_name},  # TODO :display names here ?
+            color_discrete_sequence=self.data.categorical_palette,
         )
         xaxis_title = self.data.display_names[column_name] + " z-scores" if type_attribute == "mRNA z-scores" else self.data.display_names[column_name]
         fig.update_layout(
             xaxis_title=xaxis_title,
-            yaxis_title="Count",
+            yaxis_title="Number of patients",
             showlegend=False,
             dragmode="select",
             selectdirection="h"
@@ -36,24 +38,28 @@ class VariableOverviewFigures():
         proportions = df[column_name].value_counts(normalize=True, dropna=False)
 
         categories = [str(value) for value in proportions.index]
+        wrapped_categories = ["<br>".join(textwrap.wrap(label, width=20)) for label in categories]
 
         fig = px.bar(
             x=proportions.values,
-            y=categories,
+            y=wrapped_categories,
             orientation="h",
             labels={
                 "x": "Proportion",
-                "y": column_name,
+                "y": self.data.display_names.get(column_name, column_name),
             },
             text_auto=".1%",        # Display proportions on the bars
+            color_discrete_sequence=self.data.categorical_palette,      # Color added for redundancy ; TODO : needed?
         )
+
 
         fig.update_layout(
             xaxis_title="Proportion",
-            yaxis_title=self.data.display_names[column_name],
+            yaxis_title=self.data.display_names.get(column_name, column_name),
             xaxis_tickformat=".0%",
             xaxis_range=[0, 1],
             showlegend=False,
+            height=max(280,  2 * len("".join(categories)) + 100)
         )
 
         return fig
@@ -106,8 +112,8 @@ class VariableOverviewVisualisation():
         self.layout = layout_utils
         self.figure_maker = VariableOverviewFigures(data_utils)
 
-        self.default_type_data = self.data.type_data_names[0]
-        self.default_column_name = self.data.df_type_data_dict[self.data.type_data_names[0]][0]
+        self.default_type_data = "Clinical attributes"
+        self.default_column_name = "age_at_diagnosis"
 
     def layout_variable_selection(self, class_name="dropdown-sidebar-container"):
         # TODO : maybe add support for the genes (idk what to visualise tho / how to visualise the possible mutation for a gene)
@@ -118,7 +124,7 @@ class VariableOverviewVisualisation():
                                             options_list=self.data.type_data_names[:2],
                                             init_value=self.default_type_data),
                 self.layout.layout_dropdown("variable-dropdown", 
-                                            options_list=self.data.df_type_data_dict[self.data.type_data_names[0]],
+                                            options_list=self.data.df_type_data_dict[self.default_type_data],
                                             init_value=self.default_column_name),
             ]
         )

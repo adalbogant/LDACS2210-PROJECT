@@ -2,7 +2,6 @@ from dash import Input, Output, callback
 
 
 def register_basic_graphs_callbacks(figure_maker, filter_manager):
-
     @callback(
         Output("stacked-normalised-bar-chart", "figure"),
         Input("barchart-xaxis-dropdown", "value"),
@@ -24,6 +23,16 @@ def register_basic_graphs_callbacks(figure_maker, filter_manager):
     def update_box(x, y, color, filters):
         df = filter_manager.apply_filters(filters)
         return figure_maker.fig_boxplot_categorical(df, x, y, color)
+
+    @callback(
+        Output("kaplan-meier", "figure"),
+        Input("kaplan-meier-group-dropdown", "value"),
+        Input("active-filters", "data"),
+    )
+    def update_kaplan_meier(group, filters):
+        updated_df = filter_manager.apply_filters(filters, df=figure_maker.data.df_extended_npi_groups)
+        return figure_maker.fig_kaplan_meier(updated_df, group)
+
 
 
 def register_overview_callbacks(overview, filter_manager):

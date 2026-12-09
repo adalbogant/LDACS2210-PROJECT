@@ -1,4 +1,5 @@
 import pandas as pd
+import plotly.express as px
 from preprocessing.impute_missing_data import write_imputed_data
 
 class DataUtils():
@@ -62,6 +63,19 @@ class DataUtils():
             "tumor_size",
         ]
 
+        self.df_extended_npi_groups = self.df.copy()
+        self.df_extended_npi_groups["npi_group"] = self.df["nottingham_prognostic_index"].apply(self.npi_grouping)
+        self.df_extended_npi_groups["overall_survival_years"] = self.df["overall_survival_months"] / 12
+        self.df_extended_clinical_categorical_attr = self.clinical_categorical_attr + ["npi_group"]
+        self.df_extended_clinical_numerical_attr = self.clinical_numerical_attr + ["overall_survival_years"]
+
+        self.categorical_palette = ["#0072B2", "#E69F00", "#009E73", 
+                                        "#F0E442", "#56B4E9", "#D55E00",
+                                        "#CC79A7", "#000000", "#999999", # Okabe - Ito : color-blind friendly color-palette (https://vizcept.com/blog/okabe-ito-palette-guide)
+                                        "#332288", "#004D40"]      # Extension (two colors) because one category has 11 possible values ; checked with https://davidmathlogic.com/colorblind/#%23000000-%23E69F00-%2356B4E9-%23009E73-%23F0E442-%230072B2-%23D55E00-%23CC79A7-%23999999-%23332288-%23004D40
+        self.sequential_palette = px.colors.sequential.Oranges
+        self.diverging_palette = ["#4A7BB7","#98CAE1", "#EAECCC","#FEDA88","#F67E4B","#A50026",]     # orange - blue for color-blindness
+
         self.display_names = self.column_name_display_name()
 
     # Return, for a column name of the dataset (clinical attributes only), if it is categorical or numerical
@@ -86,9 +100,9 @@ class DataUtils():
         raise ValueError(f"Unknown attribute type: {type_attribute}")
 
     def column_name_display_name(self):
-        display_names = {col_name: col_name for col_name in self.df.columns}
+        display_names = {col_name: col_name for col_name in self.df_extended_npi_groups.columns}
 
-        for clinical_attribute in self.df_clinical_attributes:
+        for clinical_attribute in self.df_extended_clinical_categorical_attr + self.df_extended_clinical_numerical_attr:
             # Split on '_', join with ' ' and capitalize the first letter
             display_names[clinical_attribute] = (" ".join(clinical_attribute.split("_"))).capitalize()
         for gene_mut in self.df_genes:
@@ -96,3 +110,27 @@ class DataUtils():
             display_names[gene_mut] = gene_mut.split("_")[0]
 
         return display_names
+
+    # Define the thresholds to draw the different group of survival curves (found at https://link.springer.com/article/10.1007/s12253-008-9067-3)
+    def npi_grouping(self, npi):
+        if npi <= 2.4:
+            return "Excellent (NPI < 2.4)"
+        elif npi <= 3.4:
+            return "Good (NPI < 3.4)"
+        elif npi <= 4.4:
+            return "Moderate I (NPI < 4.4)"
+        elif npi <= 5.4:
+            return "Moderate II (NPI < 5.4)"
+        elif npi <= 6.4:
+            return "Poor (NPI < 6.4)"
+        return "Very Poor (NPI > 6.4)"
+
+    def group_colors(self, column):
+        categories = sorted(self.df_extended_npi_groups[column].unique(), key=str)
+        if column == "npi_group":
+            palette = self.diverging_palette
+        else:
+            # TODO : faire un vrai tri selon les colonnes
+            palette = self.categorical_palette
+        # TODO : differentiate between qualitative, sequential & diverging
+        return {c: palette[i % len(palette)] for i, c in enumerate(categories)}
