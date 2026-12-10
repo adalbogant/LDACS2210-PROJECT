@@ -17,6 +17,9 @@ class ClusteringFigures():
         label_legend = self.data.display_names.get(color_label, color_label)
         label_legend = "<br>".join(textwrap.wrap(label_legend, width=30))
 
+        if color_label == "cluster" and len(set(color_values)) < 12:        # Transform the cluster to categorical variable only if not too much cluster
+            color_values = color_values.astype(str)
+
         figure = px.scatter(x=X_2d[:, 0], y=X_2d[:, 1], color=color_values, 
                             color_discrete_sequence=self.general.categorical_palette,
                             color_continuous_scale=self.general.sequential_palette)
@@ -32,7 +35,8 @@ class ClusteringFigures():
             xaxis_title=xaxis_title,
             yaxis_title=yaxis_title,
             title=title,
-            legend_title_text=label_legend
+            legend_title_text=label_legend,
+            coloraxis_colorbar_title_text = color_label
         )
 
         return figure
@@ -43,8 +47,6 @@ class ClusteringVisualisation():
         self.data = data_utils
         self.layout = LayoutUtils(data_utils)
         self.figure_maker = ClusteringFigures(data_utils)
-
-    # TODO : designer les dropdowns sur le côté
 
     def layout_controls_zscores(self, side="left", coloring_labels=None, display_names=None):
         # TODO : add "help" strings ?
@@ -218,6 +220,23 @@ class ClusteringVisualisation():
                         ),
                     ]
                 ),
+                # Perplexity parameter for t-SNE
+                html.Div(
+                    id=f"tsne-perplexity-container-{side}",
+                    className="pre-clustering-pca-container",       # TODO : maybe bad call but i think it has the same behaviour actually
+                    children=[
+                        self.layout.layout_slider(
+                            id=f"tsne-perplexity-{side}",
+                            title="Perplexity",
+                            min_value=0.5,
+                            max_value=50,
+                            init_value=30,
+                            step=0.5,
+                            marks={number: str(number) for number in self.general.tsne_precomputed_perplexity}
+                        ),
+                    ],
+                    style={"display": "none"},
+                )
             ]
         )
 

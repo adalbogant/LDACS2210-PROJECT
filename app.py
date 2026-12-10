@@ -186,17 +186,7 @@ zscores = html.Div(
     className="visualization-grid",
     children=[
         zscores_views.layout_2_scatter_2D("scatterplot-clustering-left", "scatterplot-clustering-right"),
-
-        html.Div(
-            className="visualization-card wide-card",
-            children=[
-                html.H3("Gene expression comparison"),
-                html.Div(
-                    id="expression-graph",
-                    className="graph-placeholder"
-                )
-            ]
-        )
+        # TODO : here, add qualitative metrics if possible (about clustering and DR)
     ]
 )
 

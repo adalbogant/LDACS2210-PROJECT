@@ -94,6 +94,23 @@ def register_clustering_callbacks(workflow, clustering_views, filter_manager, ge
     register_hierarchical_metric_callback("left")
     register_hierarchical_metric_callback("right")
 
+    # -------- DR : PERPLEXITY FOR t-SNE -------
+    def register_tsne_perplexity_callback(side):
+        @callback(
+            Output(f"tsne-perplexity-container-{side}", "style"),
+            Input(f"dr-algorithm-{side}", "value")
+        )
+        def update_dr_param(selected_dr):
+            match selected_dr:
+                case "pca":
+                    return {"display" : "none"}
+                case "tsne":
+                    return {"display" : "block"}
+                case _:
+                    raise ValueError("Unimplemented dimensionality reduction algorithm")
+    register_tsne_perplexity_callback("left")
+    register_tsne_perplexity_callback("right")
+
     # ----- UPDATE FIGURES -------
     def register_figure_callback(side):
 
@@ -127,6 +144,7 @@ def register_clustering_callbacks(workflow, clustering_views, filter_manager, ge
 
             # Dimensionality reduction
             Input(f"dr-algorithm-{side}", "value"),
+            Input(f"tsne-perplexity-{side}", "value")
         )
         def update_clustering_zscores(
             filters,
@@ -135,7 +153,7 @@ def register_clustering_callbacks(workflow, clustering_views, filter_manager, ge
             n_clusters,
             dbscan_epsilon, dbscan_min_points, dbscan_metric,
             hierarchical_linkage, hierarchical_cutoff, hierarchical_metric,
-            dr_algorithm
+            dr_algorithm, perplexity
         ):
 
             # 1. Apply global filters
@@ -176,7 +194,13 @@ def register_clustering_callbacks(workflow, clustering_views, filter_manager, ge
                 clustering_params = {}
 
             # 3. Prepare dimensionality reduction parameters
-            dr_params = {}
+            match dr_algorithm:
+                case "pca":
+                    dr_params = {}
+                case "tsne":
+                    dr_params = {"perplexity" : perplexity}
+                case _:
+                    raise ValueError("Unimplemented dimensionality reduction algorithm")
 
             # 4. Determine coloring
             coloring_label = "cluster" if enabled else coloring

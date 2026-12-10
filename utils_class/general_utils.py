@@ -18,7 +18,8 @@ class GeneralUtils():
         }
         # TODO : add t-SNE once implemented
         self.available_dr = {
-            "pca": "PCA"
+            "pca": "PCA",
+            "tsne": "t-SNE",
         }
 
         self.available_linkages = {
@@ -37,3 +38,12 @@ class GeneralUtils():
             "euclidean": "Euclidean",
             "manhattan": "Manhattan",
         }
+
+        self.tsne_precomputed_perplexity = [
+            5.0,
+            10.0,
+            20.0,
+            30.0,
+            40.0,
+            50.0
+        ]

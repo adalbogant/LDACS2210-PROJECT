@@ -3,6 +3,7 @@ from clustering.kmeans import KMeansClustering
 from clustering.hierarchical import HierarchicalClustering
 from clustering.DBSCAN import DBSCANClustering
 from dimensionality_reduction.pca_reduced_data_utils import PCAReducedDataUtils
+from dimensionality_reduction.tsne_data_utils import TSNEUtils
 
 class ClusteringWorkflow():
     """
@@ -15,7 +16,8 @@ class ClusteringWorkflow():
                 * For DBSCAN : epsilon (size of neighbourhood), min points to be a core point, metric
             - Coloring (labels from the clustering OR categorical clinical attribute)
             - Dimensionality reduction algorithm & ad hoc parameters
-                # TODO : describe the parameters 
+                * PCA
+                * t-SNE : parameter perplexity
 
         Workflow:
             1. Get input dataframe for the clustering (reduced by PCA given a explained variance ratio, filtered)
@@ -71,6 +73,10 @@ class ClusteringWorkflow():
         match dr_algo:
             case "pca":
                 dr = PCAReducedDataUtils(self.data)
+                return dr.get_matrix_2d_zscores(df_filtered)
+            case "tsne":
+                dr = TSNEUtils(self.data)
+                return dr.get_matrix_2d_zscores(df_filtered, perplexity=dr_params["perplexity"])
             case _:
                 raise ValueError("Non implemented dimensionality reduction algorithm")
 
