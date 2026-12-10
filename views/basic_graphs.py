@@ -99,9 +99,15 @@ class BasicGraphsVisualisation():
                 html.Div(
                     className='parameters-stacked-normalised-bar-chart',
                     children=[
-                        self.layout.layout_dropdown("barchart-xaxis-dropdown", self.data.clinical_categorical_attr, init_value=column_x, class_name="dropdown-main-window-container"),
-                        self.layout.layout_dropdown("barchart-color-dropdown", self.data.clinical_categorical_attr, init_value=column_color, class_name="dropdown-main-window-container"),
-                        self.layout.layout_radio("normalized-stacked-radio", barnorm_normalised_stacked.keys(), display_names=barnorm_normalised_stacked, init_value=barnorm, inline=True)
+                        self.layout.layout_dropdown("barchart-xaxis-dropdown", self.data.clinical_categorical_attr, 
+                                                    init_value=column_x, class_name="dropdown-main-window-container",
+                                                    dropdown_title="X-axis variable"),
+                        self.layout.layout_dropdown("barchart-color-dropdown", self.data.clinical_categorical_attr, init_value=column_color, 
+                                                    class_name="dropdown-main-window-container",
+                                                    dropdown_title="Y-axis variable"),
+                        self.layout.layout_radio("normalized-stacked-radio", barnorm_normalised_stacked.keys(), 
+                                                 display_names=barnorm_normalised_stacked, init_value=barnorm, 
+                                                 inline=True, radio_title="Absolute count or proportions wrt category")
                     ],
                 ),
                 dcc.Graph(
@@ -121,9 +127,12 @@ class BasicGraphsVisualisation():
                     html.Div(
                         className='parameters-stacked-normalised-bar-chart',
                         children=[
-                            self.layout.layout_dropdown("boxplot-xaxis-dropdown", self.data.clinical_categorical_attr, class_name="dropdown-main-window-container"),
-                            self.layout.layout_dropdown("boxplot-yaxis-dropdown", self.data.clinical_numerical_attr, class_name="dropdown-main-window-container"),
-                            self.layout.layout_dropdown("boxplot-color-dropdown", self.data.clinical_categorical_attr, class_name="dropdown-main-window-container"),
+                            self.layout.layout_dropdown("boxplot-xaxis-dropdown", self.data.clinical_categorical_attr, 
+                                                        class_name="dropdown-main-window-container", dropdown_title="X-axis variable"),
+                            self.layout.layout_dropdown("boxplot-yaxis-dropdown", self.data.clinical_numerical_attr, 
+                                                        class_name="dropdown-main-window-container", dropdown_title="Y-axis variable"),
+                            self.layout.layout_dropdown("boxplot-color-dropdown", self.data.clinical_categorical_attr,
+                                                         class_name="dropdown-main-window-container", dropdown_title="Coloring variable"),
                         ],
                     ),
                     dcc.Graph(
@@ -145,7 +154,9 @@ class BasicGraphsVisualisation():
                     html.Div(
                         className="parameter-kaplan-meier",
                         children=[
-                            self.layout.layout_dropdown("kaplan-meier-group-dropdown", clinical_attributes, init_value=column_color, class_name="dropdown-main-window-container")
+                            self.layout.layout_dropdown("kaplan-meier-group-dropdown", clinical_attributes, 
+                                                        init_value=column_color, class_name="dropdown-main-window-container",
+                                                        dropdown_title="Coloring variable")
                         ]
                     ),
                     dcc.Graph(

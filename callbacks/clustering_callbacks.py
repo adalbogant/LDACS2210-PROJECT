@@ -1,4 +1,6 @@
-from dash import Input, Output, callback
+import base64
+import numpy as np
+from dash import Input, Output, State, callback
 from utils_class.general_utils import GeneralUtils
 
 def register_clustering_callbacks(workflow, clustering_views, filter_manager, general_utils:GeneralUtils=None): 
@@ -113,6 +115,7 @@ def register_clustering_callbacks(workflow, clustering_views, filter_manager, ge
 
     # ----- UPDATE FIGURES -------
     def register_figure_callback(side):
+        other_side = "right" if side == "left" else "left"
 
         @callback(
             Output(f"scatterplot-clustering-{side}", "figure"),
@@ -144,7 +147,11 @@ def register_clustering_callbacks(workflow, clustering_views, filter_manager, ge
 
             # Dimensionality reduction
             Input(f"dr-algorithm-{side}", "value"),
-            Input(f"tsne-perplexity-{side}", "value")
+            Input(f"tsne-perplexity-{side}", "value"),
+
+            # Highlight selected points
+            Input(f"scatterplot-clustering-{other_side}", "hoverData"),
+            State(f"scatterplot-clustering-{other_side}", "figure"),
         )
         def update_clustering_zscores(
             filters,
@@ -153,7 +160,8 @@ def register_clustering_callbacks(workflow, clustering_views, filter_manager, ge
             n_clusters,
             dbscan_epsilon, dbscan_min_points, dbscan_metric,
             hierarchical_linkage, hierarchical_cutoff, hierarchical_metric,
-            dr_algorithm, perplexity
+            dr_algorithm, perplexity,
+            hover_data, other_figure
         ):
 
             # 1. Apply global filters
@@ -206,7 +214,7 @@ def register_clustering_callbacks(workflow, clustering_views, filter_manager, ge
             coloring_label = "cluster" if enabled else coloring
 
             # 5. Run workflow
-            X_2d, color_values, color_label = workflow.run_workflow(
+            X_2d, color_values, color_label, patients_ids = workflow.run_workflow(
                 df_filtered=df_filtered,
                 pca_explained_var=pca_variance / 100,
                 clustering_algo=clustering_algo,
@@ -222,13 +230,44 @@ def register_clustering_callbacks(workflow, clustering_views, filter_manager, ge
                     colored by {color_name}"
             if enabled:
                 title += f", with a clustering applied on Principal Components of mRNA z-scores explaining {pca_variance}% of the variance"
-            return clustering_views.figure_maker.fig_scatter_2d(
-                X_2d,
-                color_values,
-                color_label,
-                xaxis_title="First component",
-                yaxis_title="Second component"
-            ), title
+
+            figure = clustering_views.figure_maker.fig_scatter_2d(
+                        X_2d,
+                        color_values,
+                        color_label,
+                        patients_ids,
+                        xaxis_title="First component",
+                        yaxis_title="Second component"
+                    )
+
+            # Highlight corresponding patient from the other graph
+            patient_id = None
+            if hover_data and hover_data.get("points") and other_figure:
+                point = hover_data["points"][0]
+
+                curve_number = point["curveNumber"]
+                point_number = point["pointNumber"]
+
+                trace = other_figure["data"][curve_number]
+                customdata = trace["customdata"]
+
+                if isinstance(customdata, dict):
+                    # Decode Plotly's binary representation
+                    ids = np.frombuffer(
+                        base64.b64decode(customdata["bdata"]),
+                        dtype=np.dtype(customdata["dtype"])
+                    )
+
+                    patient_id = ids[point_number]
+                else:
+                    # Regular list representation
+                    patient_id = customdata[point_number][0]
+
+            figure = clustering_views.figure_maker.highlight_patient(
+                figure, patient_id
+            )
+
+            return figure, title
 
     # Register one callback for each figure
     register_figure_callback("left")

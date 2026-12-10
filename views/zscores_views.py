@@ -1,5 +1,6 @@
 from dash import html, dcc
 import plotly.express as px
+import pandas as pd
 import textwrap
 
 from utils_class.data_utils import DataUtils
@@ -11,18 +12,34 @@ class ClusteringFigures():
         self.data = data_utils
         self.general = GeneralUtils() if general_utils is None else general_utils
 
-    def fig_scatter_2d(self, X_2d, color_values, color_label, xaxis_title="x", yaxis_title="y", title=None):
-
+    def fig_scatter_2d(self, X_2d, color_values, color_label, patient_ids, xaxis_title="x", yaxis_title="y", title=None):
+        if color_label == "cluster" and len(set(color_values)) < 12:        # Transform the cluster to categorical variable only if not too much cluster
+                    color_values = color_values.astype(str)
+        
+        # DataFrame necessary to have "custom_data" and be able to highlight a point based on another point patient id
+        df_plot = pd.DataFrame({
+                    "x": X_2d[:, 0],
+                    "y": X_2d[:, 1],
+                    "color": color_values,
+                    "patient_id": patient_ids
+                })
+        
         # Wrap legend title
         label_legend = self.data.display_names.get(color_label, color_label)
         label_legend = "<br>".join(textwrap.wrap(label_legend, width=30))
 
-        if color_label == "cluster" and len(set(color_values)) < 12:        # Transform the cluster to categorical variable only if not too much cluster
-            color_values = color_values.astype(str)
-
-        figure = px.scatter(x=X_2d[:, 0], y=X_2d[:, 1], color=color_values, 
+        figure = px.scatter(df_plot, x="x", y="y", color="color", custom_data=["patient_id"],
                             color_discrete_sequence=self.general.categorical_palette,
                             color_continuous_scale=self.general.sequential_palette)
+
+        figure.update_traces(
+            hovertemplate=(
+                "x: %{x}<br>"
+                "y: %{y}<br>"
+                "Patient ID: %{customdata[0]}"
+                "<extra></extra>"
+            )
+        )
 
         # Wrap legend labels (otherwise, the graph would be super squished)
         figure.for_each_trace(
@@ -37,6 +54,36 @@ class ClusteringFigures():
             title=title,
             legend_title_text=label_legend,
             coloraxis_colorbar_title_text = color_label
+        )
+
+        return figure
+
+    def highlight_patient(self, figure, patient_id):
+        # Highlight a point based on its patient id
+        for trace in figure.data:
+
+            if patient_id is None:
+                trace.selectedpoints = None
+                continue
+
+            # Indices of points in the trace corresponding to the patient id
+            indices = [
+                i for i, data in enumerate(trace.customdata)
+                if data[0] == patient_id
+            ]
+
+            trace.selectedpoints = indices
+
+        figure.update_traces(
+            selected=dict(
+                marker=dict(
+                    opacity=1,
+                    size=12,
+                )
+            ),
+            unselected=dict(
+                marker=dict(opacity=0.15)
+            )
         )
 
         return figure
@@ -223,7 +270,7 @@ class ClusteringVisualisation():
                 # Perplexity parameter for t-SNE
                 html.Div(
                     id=f"tsne-perplexity-container-{side}",
-                    className="pre-clustering-pca-container",       # TODO : maybe bad call but i think it has the same behaviour actually
+                    className="pre-clustering-pca-container",
                     children=[
                         self.layout.layout_slider(
                             id=f"tsne-perplexity-{side}",
@@ -249,7 +296,8 @@ class ClusteringVisualisation():
                         self.layout_controls_zscores(side=side),
                         dcc.Graph(
                             id=figure_id,
-                            figure={}
+                            figure={},
+                            clear_on_unhover=True
                         ),
                     ]
                 )

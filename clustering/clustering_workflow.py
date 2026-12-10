@@ -102,7 +102,7 @@ class ClusteringWorkflow():
         color_values = self.get_coloring_values(df_filtered, labels, coloring)
 
         # Return the inputs for layout_scatter_2d
-        return X_2d, color_values, coloring
+        return X_2d, color_values, coloring, df_filtered["patient_id"].to_numpy()
 
     
         

@@ -23,18 +23,23 @@ class LayoutUtils():
                 ]
             )
 
-    def layout_radio(self, id, options, display_names=None, init_value=None, inline=False):
+    def layout_radio(self, id, options, display_names=None, init_value=None, inline=False, radio_title=""):
         display_names = self.data.display_names if display_names is None else display_names
-        return dcc.RadioItems(
-            id=id,
-            options = [
-                {"label": display_names.get(attr, attr), "value":attr}
-                for attr in options
-            ],
-            value=init_value if init_value is not None else options[0],
-            inline=inline,
-            className="radio-container",
-            labelClassName="radio-label"
+        return html.Div(
+            children=[
+                html.Label(radio_title, className="control-label"),
+                dcc.RadioItems(
+                    id=id,
+                    options = [
+                        {"label": display_names.get(attr, attr), "value":attr}
+                        for attr in options
+                    ],
+                    value=init_value if init_value is not None else options[0],
+                    inline=inline,
+                    className="radio-container",
+                    labelClassName="radio-label"
+                )
+            ]
         )
 
     def layout_checkbox(self, id, label, init_value = False):
