@@ -111,9 +111,20 @@ class PCAReducedDataUtils():
         # Returns a matrix (without column names) with the wanted components
         return self.get_df_xd_zscores(n_components)[[f"PC{i+1}" for i in range(n_components)]].to_numpy()
 
-    def get_matrix_2d_zscores(self):
+    def get_matrix_2d_zscores(self, df_filtered):
         """
-            Return a matrix (without column names) with 2 components
+            Return a matrix (without column names) with 2 components.
+            The filtered dataframe is used to remove patients (based on patients id)
             => Used for Visualisation
         """
-        return self.get_matrix_xd_zscores()
+        df_reduced_zscores = self.get_df_xd_zscores(n_components=2)     # For all patients : patient_id + reduced mRNA z-scores
+        # Remove patients that are not in the filtered dataset
+        # Filtered dataset left because we want the same order
+        df_pca_filtered = df_filtered[["patient_id"]].merge(
+            df_reduced_zscores,
+            on="patient_id",
+            how="left",
+            validate="one_to_one", 
+            sort=False
+        )
+        return df_pca_filtered[["PC1", "PC2"]].to_numpy()

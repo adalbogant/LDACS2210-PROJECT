@@ -35,8 +35,9 @@ class ClusteringWorkflow():
         df_pca_filtered = df_filtered[["patient_id"]].merge(
             df_reduced_zscores,
             on="patient_id",
-            how="inner",
-            validate="one_to_one"
+            how="left",
+            validate="one_to_one",
+            sort=False
         )
         n_components = self.pca_utils.get_nb_components(pca_explained_var)
         return df_pca_filtered[[f"PC{i+1}" for i in range(n_components)]].to_numpy()
@@ -64,7 +65,7 @@ class ClusteringWorkflow():
         clustering.fit(X)
         return clustering.labels
 
-    def compute_2D(self, dr_algo, dr_params):
+    def compute_2D(self, df_filtered, dr_algo, dr_params):
         # TODO : normally, all dr should have the same interface, but who knows
         # TODO : also, shouldn't be filtered here ?
         match dr_algo:
@@ -73,7 +74,7 @@ class ClusteringWorkflow():
             case _:
                 raise ValueError("Non implemented dimensionality reduction algorithm")
 
-        return dr.get_matrix_2d_zscores()
+        return dr.get_matrix_2d_zscores(df_filtered)
 
     def get_coloring_values(self, df_filtered, labels, coloring):
         # Coloring : either cluster (for the labels obtained) or the name of a categorical clinical attribute
@@ -91,7 +92,7 @@ class ClusteringWorkflow():
 
         X_clustering = self.get_clustering_input(df_filtered, pca_explained_var)
         labels = self.compute_clustering(X_clustering, clustering_algo, clustering_params)
-        X_2d = self.compute_2D(dr_algo, dr_params)
+        X_2d = self.compute_2D(df_filtered, dr_algo, dr_params)
         color_values = self.get_coloring_values(df_filtered, labels, coloring)
 
         # Return the inputs for layout_scatter_2d
