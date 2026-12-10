@@ -1,0 +1,101 @@
+from utils_class.data_utils import DataUtils
+from clustering.kmeans import KMeansClustering
+from clustering.hierarchical import HierarchicalClustering
+from clustering.DBSCAN import DBSCANClustering
+from dimensionality_reduction.pca_reduced_data_utils import PCAReducedDataUtils
+
+class ClusteringWorkflow():
+    """
+        Workflow from the parameters for the mRNA z-scores visualisations to the 2D matrix and possibly labels for the figure in ClusteringFigures
+        Parameters : 
+            - Underlaying explained variance ratio for the PCA -> to input to the clustering algorithm
+            - Clustering algorithm & ad hoc parameters
+                * For KMeans : number of clusters
+                * For Hierarchical : linkage, cutoff value and metric
+                * For DBSCAN : epsilon (size of neighbourhood), min points to be a core point, metric
+            - Coloring (labels from the clustering OR categorical clinical attribute)
+            - Dimensionality reduction algorithm & ad hoc parameters
+                # TODO : describe the parameters 
+
+        Workflow:
+            1. Get input dataframe for the clustering (reduced by PCA given a explained variance ratio, filtered)
+            2. Compute the clustering -> return the labels
+            3. Compute the embedding 2D -> return the 2D matrix
+            4. Compute the coloring -> labels or given a clinical attribute
+    
+    """
+    def __init__(self, data_utils:DataUtils, pca_utils:PCAReducedDataUtils):
+        self.data = data_utils
+        self.pca_utils = pca_utils
+
+    # df will be filtered by the callback
+    def get_clustering_input(self, df_filtered, pca_explained_var):
+        df_reduced_zscores = self.pca_utils.get_df_reduced_zscores(pca_explained_var) # For all patients : patient_id + reduced mRNA z-scores
+        # Remove patients that are not in the filtered dataset
+        df_pca_filtered = df_filtered[["patient_id"]].merge(
+            df_reduced_zscores,
+            on="patient_id",
+            how="inner",
+            validate="one_to_one"
+        )
+        n_components = self.pca_utils.get_nb_components(pca_explained_var)
+        return df_pca_filtered[[f"PC{i+1}" for i in range(n_components)]].to_numpy()
+
+    def compute_clustering(self, X, clustering_algo, clustering_params):
+        # clustering_params : dictionary of type : 
+        #   {"name_param" : value} (e.g. {"n_clusters": 4}) 
+        # The params must be named after the name of arguments in the corresponding class constructor signature
+        match clustering_algo:
+            case "kmeans":
+                clustering = KMeansClustering(n_clusters=clustering_params["n_clusters"])
+            case "hierarchical":
+                clustering = HierarchicalClustering(distance_threshold=clustering_params["distance_threshold"], 
+                                                    linkage=clustering_params.get("linkage", "average"),
+                                                    metric=clustering_params.get("metric", "euclidean"))
+            case "dbscan":
+                clustering = DBSCANClustering(radius_neighbour=clustering_params["radius_neighbour"], 
+                                            size_neigh=clustering_params["size_neigh"],
+                                            metric=clustering_params.get("metric", "euclidean"))
+            case None:
+                return None
+            case _:
+                raise ValueError("Non implemented clustering algorithm")
+
+        clustering.fit(X)
+        return clustering.labels
+
+    def compute_2D(self, dr_algo, dr_params):
+        # TODO : normally, all dr should have the same interface, but who knows
+        # TODO : also, shouldn't be filtered here ?
+        match dr_algo:
+            case "pca":
+                dr = PCAReducedDataUtils(self.data)
+            case _:
+                raise ValueError("Non implemented dimensionality reduction algorithm")
+
+        return dr.get_matrix_2d_zscores()
+
+    def get_coloring_values(self, df_filtered, labels, coloring):
+        # Coloring : either cluster (for the labels obtained) or the name of a categorical clinical attribute
+        if coloring == "cluster":
+            if labels is None:
+                raise ValueError("Clustering is disabled")
+            return labels
+
+        return df_filtered[coloring].to_numpy()
+
+    def run_workflow(self, df_filtered, pca_explained_var,
+                        clustering_algo, clustering_params,
+                        dr_algo, dr_params,
+                        coloring):
+
+        X_clustering = self.get_clustering_input(df_filtered, pca_explained_var)
+        labels = self.compute_clustering(X_clustering, clustering_algo, clustering_params)
+        X_2d = self.compute_2D(dr_algo, dr_params)
+        color_values = self.get_coloring_values(df_filtered, labels, coloring)
+
+        # Return the inputs for layout_scatter_2d
+        return X_2d, color_values, coloring
+
+    
+        

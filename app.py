@@ -1,12 +1,13 @@
 from dash import Dash, html, dcc
-from clustering.kmeans import KMeansClustering
+from clustering.clustering_workflow import ClusteringWorkflow
 from dimensionality_reduction.pca_reduced_data_utils import PCAReducedDataUtils
 from views.sidebar.overview import VariableOverviewVisualisation
 from views.sidebar.mutation_tables import MutationTableVisualisation
 from views.basic_graphs import BasicGraphsVisualisation
 from views.zscores_views import ClusteringVisualisation
-import views.callbacks as cb
-import views.filtering as flt
+import callbacks.callbacks as cb
+import callbacks.filtering as flt
+import callbacks.clustering_callbacks as clust_cb
 from utils_class.data_utils import DataUtils
 from utils_class.layout_utils import LayoutUtils
 from utils_class.filter_utils import FilterManager
@@ -31,15 +32,15 @@ variable_overview_views = VariableOverviewVisualisation(data_and_utils, layout_u
 mutation_table_view = MutationTableVisualisation(data_and_utils)
 zscores_views = ClusteringVisualisation(data_and_utils)
 
-# TODO (maybe remove this section?) Data manipulation --> Interactions are not entirely clear, adding the dropdowns will be technical
+# Clustering and dimensionality reduction
 pca_reduction = PCAReducedDataUtils(data_and_utils)
-kmeans_clustering = KMeansClustering(n_clusters=5)
-kmeans_clustering.fit(pca_reduction.X_clustering)
+clustering_workflow = ClusteringWorkflow(data_and_utils, pca_reduction)
 
 
 # Callbacks
 cb.register_basic_graphs_callbacks(basic_graphs_views.figure_maker, filter_manager)
 cb.register_overview_callbacks(variable_overview_views, filter_manager)
+clust_cb.register_clustering_callbacks(clustering_workflow, zscores_views, filter_manager)
 
 # Filters
 filters_store = dcc.Store(
@@ -192,7 +193,7 @@ zscores = html.Div(
                 )
             ]
         ),
-        zscores_views.layout_scatter_2d("scatterplot-clustering", pca_reduction.get_matrix_xd_zcores(), kmeans_clustering.labels, f"Cluster (TODO : how, which param?)"),
+        zscores_views.layout_scatter_2d("scatterplot-clustering", title=f"Cluster (TODO : how, which param?)"),
 
         html.Div(
             className="visualization-card wide-card",

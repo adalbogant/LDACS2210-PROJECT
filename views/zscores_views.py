@@ -3,6 +3,7 @@ import plotly.express as px
 import textwrap
 
 from utils_class.data_utils import DataUtils
+from utils_class.layout_utils import LayoutUtils
 
 class ClusteringFigures():
     def __init__(self, data_utils:DataUtils):
@@ -27,16 +28,21 @@ class ClusteringFigures():
 class ClusteringVisualisation():
     def __init__(self, data_utils:DataUtils):
         self.data = data_utils
+        self.layout = LayoutUtils(data_utils)
         self.figure_maker = ClusteringFigures(data_utils)
 
+    # TODO : designer les dropdowns sur le côté
 
+    # TODO : remove this function, the parameters have to go
     def layout_scatter_2d(self, figure_id, X_2d, color_values, color_label, xaxis_title="x", yaxis_title="y", title=None):
         return html.Div(
                     className="visualization-card wide-card",
                     children=[
                         html.H3(title),
                         html.Div(
+                            children=[self.layout.layout_dropdown("underlaying-variance-dropdown", [0.3, 0.5, 0.7], init_value=0.5),
                             "TODO : insert dropdowns"
+                            ]
                         ),
                         dcc.Graph(
                             id=figure_id,
@@ -45,5 +51,21 @@ class ClusteringVisualisation():
                     ]
                 )
 
+    def layout_scatter_2d(self, figure_id, title="mRNA z-scores"):
+        return html.Div(
+                    className="visualization-card wide-card",
+                    children=[
+                        html.H3(title),
+                        html.Div(
+                            children=[self.layout.layout_dropdown("underlaying-variance-dropdown", [0.3, 0.5, 0.7], init_value=0.5),
+                            "TODO : insert dropdowns"
+                            ]
+                        ),
+                        dcc.Graph(
+                            id=figure_id,
+                            figure={}
+                        ),
+                    ]
+                )
 
 
