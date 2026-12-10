@@ -230,7 +230,7 @@ def register_clustering_callbacks(workflow, clustering_views, filter_manager, ge
                 clustering_params = {}
                 coloring_label = coloring
                 enabled = False
-            X_2d, color_values, color_label, patients_ids = workflow.run_workflow(
+            X_2d, color_values, color_label, patients_ids, all_categories = workflow.run_workflow(
                 df_filtered=df_filtered,
                 pca_explained_var=pca_variance / 100,
                 clustering_algo=clustering_algo,
@@ -253,7 +253,8 @@ def register_clustering_callbacks(workflow, clustering_views, filter_manager, ge
                         color_label,
                         patients_ids,
                         xaxis_title="First component",
-                        yaxis_title="Second component"
+                        yaxis_title="Second component",
+                        all_categories=all_categories,
                     )
 
             # Highlight corresponding patient from the other graph

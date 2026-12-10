@@ -12,11 +12,14 @@ class ClusteringFigures():
         self.data = data_utils
         self.general = GeneralUtils() if general_utils is None else general_utils
 
-    def fig_scatter_2d(self, X_2d, color_values, color_label, patient_ids, xaxis_title="x", yaxis_title="y", title=None):
-        if color_label in self.data.clinical_categorical_attr or(
-            color_label == "cluster" and len(set(color_values)) < 12):
+    def fig_scatter_2d(self, X_2d, color_values, color_label, patient_ids, 
+                       xaxis_title="x", yaxis_title="y", title=None, all_categories=None):
+        is_discrete = (
+            color_label in self.data.clinical_categorical_attr
+            or ((color_label == "cluster" and len(set(color_values)) < 12) and all_categories is not None)  # if more than 11 clusters, do not count them as discrete
+        )
+        if is_discrete:
             color_values = pd.Series(color_values).astype(str)
-        
         # DataFrame necessary to have "custom_data" and be able to highlight a point based on another point patient id
         df_plot = pd.DataFrame({
                     "x": X_2d[:, 0],
@@ -28,8 +31,18 @@ class ClusteringFigures():
         # Wrap legend title
         label_legend = self.data.display_names.get(color_label, color_label)
         label_legend = "<br>".join(textwrap.wrap(label_legend, width=30))
+        
+        # Avoid moving colors when filtering (we fix the colors and the legend)
+        color_map = None
+        category_orders = None
+        if is_discrete and all_categories:
+            palette = self.general.categorical_palette
+            color_map = {cat: palette[i % len(palette)] for i, cat in enumerate(all_categories)}
+            category_orders = {"color": all_categories}
 
         figure = px.scatter(df_plot, x="x", y="y", color="color", custom_data=["patient_id"],
+                            color_discrete_map=color_map,
+                            category_orders=category_orders,
                             color_discrete_sequence=self.general.categorical_palette,
                             color_continuous_scale=self.general.sequential_palette)
 
