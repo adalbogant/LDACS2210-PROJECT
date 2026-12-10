@@ -1,342 +1,211 @@
 from dash import Input, Output, callback
 from utils_class.general_utils import GeneralUtils
 
-def register_clustering_callbacks(
-    workflow,
-    clustering_views,
-    filter_manager,
-    general_utils:GeneralUtils=None
-): 
+def register_clustering_callbacks(workflow, clustering_views, filter_manager, general_utils:GeneralUtils=None): 
     general_utils = GeneralUtils() if general_utils is None else general_utils 
 
-    # --------- LEFT FIGURE ----------
-    @callback(
-            Output("clustering-method-container-left", "style"),
-            Output("coloring-label-container-left", "style"),
+    # ------ CLUSTERING CONTROL CALLBACK : enabled? ------
+    def register_clustering_control_callback(side):
+        @callback(
+                Output(f"clustering-method-container-{side}", "style"),
+                Output(f"coloring-label-container-{side}", "style"),
+                Output(f"pre-clustering-pca-container-{side}", "style"),
 
-            Input("clustering-enabled-left", "value")
-    )
-    def update_clustering_controls_left(clustering_enabled):
-        """Based on clustering enabled or not -> display the available methods"""
-        enabled = "enabled" in clustering_enabled
-        if enabled:
+                Input(f"clustering-enabled-{side}", "value")
+        )
+        def update_clustering_controls(clustering_enabled):
+            """Based on clustering enabled or not -> display the available methods"""
+            enabled = "enabled" in (clustering_enabled or [])
+            if enabled:
+                return (
+                    {"display": "flex"},
+                    {"display": "none"},
+                    {"display": "block"}
+                )
+            else:
+                return (
+                    {"display": "none"},
+                    {"display": "block"},
+                    {"display": "none"}
+                )
+
+    register_clustering_control_callback("left")
+    register_clustering_control_callback("right")
+
+    # ------- CLUSTERING PARAMETERS : which parameters to show based on the selected methods --------
+    def register_clustering_parameters_callback(side):
+        @callback(
+                Output(f"kmeans-parameters-{side}", "style"),
+                Output(f"dbscan-parameters-{side}", "style"),
+                Output(f"hierarchical-parameters-{side}", "style"),
+
+                Input(f"clustering-enabled-{side}", "value"),
+                Input(f"clustering-method-{side}", "value")
+        )
+        def update_clustering_parameters(clustering_enabled, method):
+            enabled = "enabled" in (clustering_enabled or [])
+            if not enabled:
+                return (
+                    {"display": "none"},
+                    {"display": "none"},
+                    {"display": "none"},
+                )
+
             return (
-                {"display": "flex"},
-                {"display": "none"}
-            )
-        else:
-            return (
-                {"display": "none"},
-                {"display": "block"}
-            )
+                {"display": "flex"} if method == "kmeans" else {"display": "none"},
+                {"display": "flex"} if method == "dbscan" else {"display": "none"},
+                {"display": "flex"} if method == "hierarchical" else {"display": "none"},
+            )   
 
-    @callback(
-            Output("kmeans-parameters-left", "style"),
-            Output("dbscan-parameters-left", "style"),
-            Output("hierarchical-parameters-left", "style"),
+    register_clustering_parameters_callback("left")
+    register_clustering_parameters_callback("right")
 
-            Input("clustering-enabled-left", "value"),
-            Input("clustering-method-left", "value")
-    )
-    def update_clustering_parameters_left(clustering_enabled, method):
-        enabled = "enabled" in clustering_enabled
-        if not enabled:
-            return (
-                {"display": "none"},
-                {"display": "none"},
-                {"display": "none"},
-            )
+    # -------- HIERARCHICAL METRIC : mask other metrics than "euclidean" with ward linkage
+    def register_hierarchical_metric_callback(side):
+        @callback(
+            Output(f"hierarchical-metric-{side}", "options"),
+            Output(f"hierarchical-metric-{side}", "value"),
+            Input(f"hierarchical-linkage-{side}", "value"),
+            Input(f"hierarchical-metric-{side}", "value"),
+        )
+        # Force the metric to be euclidean with Ward linkage
+        def update_hierarchical_metrics(linkage, current_metric):
 
-        return (
-            {"display": "flex"} if method == "kmeans" else {"display": "none"},
-            {"display": "flex"} if method == "dbscan" else {"display": "none"},
-            {"display": "flex"} if method == "hierarchical" else {"display": "none"},
-        )   
+            if linkage == "ward":
+                options = [
+                    {"label": "Euclidean", "value": "euclidean"}
+                ]
+                return options, "euclidean"
 
-    @callback(
-        Output("hierarchical-metric-left", "options"),
-        Output("hierarchical-metric-left", "value"),
-        Input("hierarchical-linkage-left", "value"),
-        Input("hierarchical-metric-left", "value"),
-    )
-    # Force the metric to be euclidean with Ward linkage
-    def update_hierarchical_metrics(linkage, current_metric):
-
-        if linkage == "ward":
             options = [
-                {"label": "Euclidean", "value": "euclidean"}
+                {"label": label, "value": value}
+                for value, label in general_utils.hierarchical_metrics.items()
             ]
-            return options, "euclidean"
 
-        options = [
-            {"label": label, "value": value}
-            for value, label in general_utils.hierarchical_metrics.items()
-        ]
+            valid_metrics = list(general_utils.hierarchical_metrics)
 
-        valid_metrics = list(general_utils.hierarchical_metrics)
+            value = (
+                current_metric
+                if current_metric in valid_metrics
+                else valid_metrics[0]
+            )
 
-        value = (
-            current_metric
-            if current_metric in valid_metrics
-            else valid_metrics[0]
-        )
+            return options, value 
+    register_hierarchical_metric_callback("left")
+    register_hierarchical_metric_callback("right")
 
-        return options, value        
+    # ----- UPDATE FIGURES -------
+    def register_figure_callback(side):
 
-    # TODO Faire le vrai callback
-    # @callback(
-    #     Output("scatterplot-clustering", "figure"),
+        @callback(
+            Output(f"scatterplot-clustering-{side}", "figure"),
+            Output(f"scatterplot-title-{side}", "children"),
 
-    #     Input("active-filters", "data"),
-    #     Input("underlaying-variance-dropdown", "value"),
-    #     Input("clustering-algorithm-dropdown", "value"),
-    #     Input("kmeans-n-clusters-dropdown", "value"),
-    #     Input("dr-algorithm-dropdown", "value"),
-    #     Input("coloring-dropdown", "value")
-    # )
-    # def update_clustering(
-    #     filters,
-    #     pca_variance,
-    #     clustering_algo,
-    #     n_clusters,
-    #     dr_algo,
-    #     coloring
-    # ):
-
-    #     # 1. Apply filters
-    #     df_filtered = filter_manager.apply_filters(filters)
-
-    #     # 2. Prepare clustering parameters
-    #     clustering_params = {}
-
-    #     if clustering_algo == "kmeans":
-    #         clustering_params = {
-    #             "n_clusters": n_clusters
-    #         }
-
-    #     # 3. Prepare dimensionality reduction parameters
-    #     dr_params = {}
-
-    #     # 4. Run workflow
-    #     X_2d, color_values, color_label = workflow.run_workflow(
-    #         df_filtered,
-    #         pca_variance,
-    #         clustering_algo,
-    #         clustering_params,
-    #         dr_algo,
-    #         dr_params,
-    #         coloring
-    #     )
-
-    #     # 5. Build Plotly figure
-    #     return clustering_views.figure_maker.fig_scatter_2d(
-    #         X_2d,
-    #         color_values,
-    #         color_label
-    #     )
-
-    @callback(
-            Output("scatterplot-clustering-left", "figure"),
-    
+            # Global filters
             Input("active-filters", "data"),
-            Input("pca-variance-left", "value"),
-            
+
+            # Underlaying PCA (before clustering)
+            Input(f"pca-variance-{side}", "value"),
+
+            # Clustering : enabled? Which method?
+            Input(f"clustering-enabled-{side}", "value"),
+            Input(f"clustering-method-{side}", "value"),
+            Input(f"coloring-label-{side}", "value"),
+
+            # KMeans
+            Input(f"kmeans-n-clusters-{side}", "value"),
+
+            # DBSCAN
+            Input(f"dbscan-epsilon-{side}", "value"),
+            Input(f"dbscan-min-points-{side}", "value"),
+            Input(f"dbscan-metric-{side}", "value"),
+
+            # Hierarchical
+            Input(f"hierarchical-linkage-{side}", "value"),
+            Input(f"hierarchical-cutoff-{side}", "value"),
+            Input(f"hierarchical-metric-{side}", "value"),
+
+            # Dimensionality reduction
+            Input(f"dr-algorithm-{side}", "value"),
         )
-    def update_clustering_zscores_left(filters, pca_variance):
-        # 1. Apply filters
-        df_filtered = filter_manager.apply_filters(filters)
+        def update_clustering_zscores(
+            filters,
+            pca_variance,
+            clustering_enabled, clustering_method, coloring,
+            n_clusters,
+            dbscan_epsilon, dbscan_min_points, dbscan_metric,
+            hierarchical_linkage, hierarchical_cutoff, hierarchical_metric,
+            dr_algorithm
+        ):
 
-        # 2. Prepare clustering parameters
-        clustering_params = {}
+            # 1. Apply global filters
+            df_filtered = filter_manager.apply_filters(filters)
 
-        clustering_algo = "kmeans"
-        clustering_params = {
-            "n_clusters": 5
-        }
+            # 2. Prepare clustering parameters
+            enabled = "enabled" in (clustering_enabled or [])
 
-        # 3. Prepare dimensionality reduction parameters
-        dr_params = {}
+            if enabled:
+                clustering_algo = clustering_method
 
-        # 4. Run workflow
-        X_2d, color_values, color_label = workflow.run_workflow(
-            df_filtered,
-            pca_variance/100,
-            clustering_algo,
-            clustering_params,
-            "pca",
-            dr_params,
-            "cluster"
-        )
+                match clustering_method:
 
-        # 5. Build Plotly figure
-        return clustering_views.figure_maker.fig_scatter_2d(
-            X_2d,
-            color_values,
-            color_label
-        )
+                    case "kmeans":
+                        clustering_params = {
+                            "n_clusters": n_clusters or 3
+                        }
 
- # --------- RIGHT FIGURE ----------
-    @callback(
-            Output("clustering-method-container-right", "style"),
-            Output("coloring-label-container-right", "style"),
+                    case "dbscan":
+                        clustering_params = {
+                            "radius_neighbour": dbscan_epsilon,
+                            "size_neigh": dbscan_min_points or 5,
+                            "metric": dbscan_metric
+                        }
 
-            Input("clustering-enabled-right", "value")
-    )
-    def update_clustering_controls_right(clustering_enabled):
-        """Based on clustering enabled or not -> display the available methods"""
-        enabled = "enabled" in clustering_enabled
-        if enabled:
-            return (
-                {"display": "flex"},
-                {"display": "none"}
+                    case "hierarchical":
+                        clustering_params = {
+                            "distance_threshold": hierarchical_cutoff or 5,
+                            "linkage": hierarchical_linkage,
+                            "metric": hierarchical_metric
+                        }
+
+                    case _:
+                        clustering_params = {}
+
+            else:
+                clustering_algo = None
+                clustering_params = {}
+
+            # 3. Prepare dimensionality reduction parameters
+            dr_params = {}
+
+            # 4. Determine coloring
+            coloring_label = "cluster" if enabled else coloring
+
+            # 5. Run workflow
+            X_2d, color_values, color_label = workflow.run_workflow(
+                df_filtered=df_filtered,
+                pca_explained_var=pca_variance / 100,
+                clustering_algo=clustering_algo,
+                clustering_params=clustering_params,
+                dr_algo=dr_algorithm,
+                dr_params=dr_params,
+                coloring=coloring_label
             )
-        else:
-            return (
-                {"display": "none"},
-                {"display": "block"}
-            )
 
-    @callback(
-            Output("kmeans-parameters-right", "style"),
-            Output("dbscan-parameters-right", "style"),
-            Output("hierarchical-parameters-right", "style"),
+            # 6. Build figure
+            color_name = clustering_views.data.display_names.get(coloring_label, coloring_label).lower()
+            title = f"mRNA z-scores reduced to 2D via {general_utils.available_dr.get(dr_algorithm, dr_algorithm)}\
+                    colored by {color_name}"
+            if enabled:
+                title += f", with a clustering applied on Principal Components of mRNA z-scores explaining {pca_variance}% of the variance"
+            return clustering_views.figure_maker.fig_scatter_2d(
+                X_2d,
+                color_values,
+                color_label,
+                xaxis_title="First component",
+                yaxis_title="Second component"
+            ), title
 
-            Input("clustering-enabled-right", "value"),
-            Input("clustering-method-right", "value")
-    )
-    def update_clustering_parameters_right(clustering_enabled, method):
-        enabled = "enabled" in clustering_enabled
-        if not enabled:
-            return (
-                {"display": "none"},
-                {"display": "none"},
-                {"display": "none"},
-            )
-
-        return (
-            {"display": "flex"} if method == "kmeans" else {"display": "none"},
-            {"display": "flex"} if method == "dbscan" else {"display": "none"},
-            {"display": "flex"} if method == "hierarchical" else {"display": "none"},
-        )   
-
-    @callback(
-        Output("hierarchical-metric-right", "options"),
-        Output("hierarchical-metric-right", "value"),
-        Input("hierarchical-linkage-right", "value"),
-        Input("hierarchical-metric-right", "value"),
-    )
-    # Force the metric to be euclidean with Ward linkage
-    def update_hierarchical_metrics(linkage, current_metric):
-
-        if linkage == "ward":
-            options = [
-                {"label": "Euclidean", "value": "euclidean"}
-            ]
-            return options, "euclidean"
-
-        options = [
-            {"label": label, "value": value}
-            for value, label in general_utils.hierarchical_metrics.items()
-        ]
-
-        valid_metrics = list(general_utils.hierarchical_metrics)
-
-        value = (
-            current_metric
-            if current_metric in valid_metrics
-            else valid_metrics[0]
-        )
-
-        return options, value        
-
-    # TODO Faire le vrai callback
-    # @callback(
-    #     Output("scatterplot-clustering", "figure"),
-
-    #     Input("active-filters", "data"),
-    #     Input("underlaying-variance-dropdown", "value"),
-    #     Input("clustering-algorithm-dropdown", "value"),
-    #     Input("kmeans-n-clusters-dropdown", "value"),
-    #     Input("dr-algorithm-dropdown", "value"),
-    #     Input("coloring-dropdown", "value")
-    # )
-    # def update_clustering(
-    #     filters,
-    #     pca_variance,
-    #     clustering_algo,
-    #     n_clusters,
-    #     dr_algo,
-    #     coloring
-    # ):
-
-    #     # 1. Apply filters
-    #     df_filtered = filter_manager.apply_filters(filters)
-
-    #     # 2. Prepare clustering parameters
-    #     clustering_params = {}
-
-    #     if clustering_algo == "kmeans":
-    #         clustering_params = {
-    #             "n_clusters": n_clusters
-    #         }
-
-    #     # 3. Prepare dimensionality reduction parameters
-    #     dr_params = {}
-
-    #     # 4. Run workflow
-    #     X_2d, color_values, color_label = workflow.run_workflow(
-    #         df_filtered,
-    #         pca_variance,
-    #         clustering_algo,
-    #         clustering_params,
-    #         dr_algo,
-    #         dr_params,
-    #         coloring
-    #     )
-
-    #     # 5. Build Plotly figure
-    #     return clustering_views.figure_maker.fig_scatter_2d(
-    #         X_2d,
-    #         color_values,
-    #         color_label
-    #     )
-
-    @callback(
-            Output("scatterplot-clustering-right", "figure"),
-    
-            Input("active-filters", "data"),
-            Input("pca-variance-right", "value"),
-            
-        )
-    def update_clustering_zscores_right(filters, pca_variance):
-        # 1. Apply filters
-        df_filtered = filter_manager.apply_filters(filters)
-
-        # 2. Prepare clustering parameters
-        clustering_params = {}
-
-        clustering_algo = "kmeans"
-        clustering_params = {
-            "n_clusters": 5
-        }
-
-        # 3. Prepare dimensionality reduction parameters
-        dr_params = {}
-
-        # 4. Run workflow
-        X_2d, color_values, color_label = workflow.run_workflow(
-            df_filtered,
-            pca_variance/100,
-            clustering_algo,
-            clustering_params,
-            "pca",
-            dr_params,
-            "cluster"
-        )
-
-        # 5. Build Plotly figure
-        return clustering_views.figure_maker.fig_scatter_2d(
-            X_2d,
-            color_values,
-            color_label
-        )
+    # Register one callback for each figure
+    register_figure_callback("left")
+    register_figure_callback("right")

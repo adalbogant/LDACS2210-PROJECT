@@ -185,18 +185,7 @@ clinical_profile = html.Div(
 zscores = html.Div(
     className="visualization-grid",
     children=[
-        html.Div(
-            className="visualization-card wide-card",
-            children=[
-                html.H3("Z-score distributions"),
-                html.Div(
-                    id="zscores-graph",
-                    className="graph-placeholder"
-                )
-            ]
-        ),
-        zscores_views.layout_2_scatter_2D("scatterplot-clustering-left", "scatterplot-clustering-right", 
-                                          title_left=f"Cluster (TODO : how, which param?)", title_right=f"Right Cluster (TODO : how, which param?)"),
+        zscores_views.layout_2_scatter_2D("scatterplot-clustering-left", "scatterplot-clustering-right"),
 
         html.Div(
             className="visualization-card wide-card",

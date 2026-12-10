@@ -533,6 +533,16 @@ body {
     align-items: center;
 }
 
+.pre-clustering-pca-container {
+    width: 100%;
+    min-width: 0;
+    margin-top: 8px;
+}
+
+.pre-clustering-pca-container .slider-container {
+    width: 100%;
+}
+
 /* Clustering parameters */
 .clustering-parameters {
     margin-top: 2px;

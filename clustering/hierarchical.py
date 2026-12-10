@@ -7,7 +7,7 @@ class HierarchicalClustering():
         self.distance_threshold = distance_threshold
         self.linkage = linkage
         self.metric = metric
-        self.hierarchical = AgglomerativeClustering(metric=metric, linkage=linkage, distance_threshold=distance_threshold)
+        self.hierarchical = AgglomerativeClustering(n_clusters=None, metric=metric, linkage=linkage, distance_threshold=distance_threshold)
 
     def fit(self, X):
         self.hierarchical.fit(X)
