@@ -462,6 +462,7 @@ body {
     background: white;
     border: 1px solid #ccc;
     padding: 12px;
+    border-radius: 5px;
 }
 
 .visualization-card h3 {
@@ -473,6 +474,19 @@ body {
 .wide-card {
     grid-column: span 2;
     min-height: 300px;
+}
+
+.visualization-pair {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+    width: 100%;
+}
+
+.visualization-pair .visualization-card {
+    min-width: 0;
+    width: 100%;
 }
 
 /* CLUSTERING CONTROLS */
@@ -510,10 +524,6 @@ body {
     white-space: nowrap;
 }
 
-.clustering-parameters {
-    margin-top: 2px;
-}
-
 .dimensionality-reduction-controls {
     margin-top: 5px;
 }
@@ -525,7 +535,7 @@ body {
 
 /* Clustering parameters */
 .clustering-parameters {
-    margin-top: 15px;
+    margin-top: 2px;
 }
 
 .clustering-parameter-group {

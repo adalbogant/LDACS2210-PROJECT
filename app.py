@@ -195,7 +195,8 @@ zscores = html.Div(
                 )
             ]
         ),
-        zscores_views.layout_scatter_2d("scatterplot-clustering", title=f"Cluster (TODO : how, which param?)"),
+        zscores_views.layout_2_scatter_2D("scatterplot-clustering-left", "scatterplot-clustering-right", 
+                                          title_left=f"Cluster (TODO : how, which param?)", title_right=f"Right Cluster (TODO : how, which param?)"),
 
         html.Div(
             className="visualization-card wide-card",

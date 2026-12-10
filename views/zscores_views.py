@@ -36,7 +36,7 @@ class ClusteringVisualisation():
 
     # TODO : designer les dropdowns sur le côté
 
-    def layout_controls_zscores(self, coloring_labels=None, display_names=None):
+    def layout_controls_zscores(self, side="left", coloring_labels=None, display_names=None):
         # TODO : add "help" strings ?
         coloring_labels = self.data.clinical_categorical_attr if coloring_labels is None else coloring_labels
         display_names = self.data.display_names if display_names is None else display_names
@@ -49,14 +49,14 @@ class ClusteringVisualisation():
                 # PCA explained variance
                 # TODO : maybe limit between 1% and 99% and option all on the side?
                 self.layout.layout_slider(
-                    id="pca-variance",
+                    id=f"pca-variance-{side}",
                     title="Pre-clustering PCA explained variance",
-                    min_value=0,
+                    min_value=1,    # 0 causes a crash (because nothing to work on)
                     max_value=100,
                     init_value=50,
                     step=1,
                     marks={
-                        0: "0%",
+                        1: "1%",
                         25: "25%",
                         50: "50%",
                         75: "75%",
@@ -70,16 +70,16 @@ class ClusteringVisualisation():
                     children=[
 
                         self.layout.layout_checkbox(
-                            id="clustering-enabled",
+                            id=f"clustering-enabled-{side}",
                             label="Clustering ?",
                         ),
 
                         html.Div(
-                            id="clustering-method-container",
+                            id=f"clustering-method-container-{side}",
                             className="clustering-method-container",
                             children=[
                                 self.layout.layout_radio(
-                                    id="clustering-method",
+                                    id=f"clustering-method-{side}",
                                     options=list(self.general.available_clusterings),
                                     display_names=self.general.available_clusterings,
                                     inline=True,
@@ -88,10 +88,10 @@ class ClusteringVisualisation():
                             style={"display": "none"},
                         ),
                         html.Div(
-                            id="coloring-label-container",
+                            id=f"coloring-label-container-{side}",
                             children=[
                                 self.layout.layout_dropdown(
-                                    id="coloring-label",
+                                    id=f"coloring-label-{side}",
                                     options_list=coloring_labels,
                                     display_names=display_names,
                                     dropdown_title="Coloring labels"
@@ -108,11 +108,11 @@ class ClusteringVisualisation():
 
                         # KMeans
                         html.Div(
-                            id="kmeans-parameters",
+                            id=f"kmeans-parameters-{side}",
                             className="clustering-parameter-group",
                             children=[
                                 self.layout.layout_numeric_input(
-                                    id="kmeans-n-clusters",
+                                    id=f"kmeans-n-clusters-{side}",
                                     title="Number of clusters",
                                     init_value=3,
                                     min_value=2,
@@ -125,11 +125,11 @@ class ClusteringVisualisation():
 
                         # DBSCAN
                         html.Div(
-                            id="dbscan-parameters",
+                            id=f"dbscan-parameters-{side}",
                             className="clustering-parameter-group",
                             children=[
                                 self.layout.layout_slider(
-                                    id="dbscan-epsilon",
+                                    id=f"dbscan-epsilon-{side}",
                                     title="Epsilon (eps)",
                                     min_value=0.1,
                                     max_value=5,
@@ -138,14 +138,14 @@ class ClusteringVisualisation():
                                 ),
 
                                 self.layout.layout_dropdown(
-                                    id="dbscan-metric",
+                                    id=f"dbscan-metric-{side}",
                                     options_list=list(self.general.dbscan_metrics),
                                     display_names=self.general.dbscan_metrics,
                                     dropdown_title="Metric",
                                 ),
 
                                 self.layout.layout_numeric_input(
-                                    id="dbscan-min-points",
+                                    id=f"dbscan-min-points-{side}",
                                     title="Min points",
                                     init_value=5,
                                     min_value=1,
@@ -157,18 +157,18 @@ class ClusteringVisualisation():
 
                         # Hierarchical
                         html.Div(
-                            id="hierarchical-parameters",
+                            id=f"hierarchical-parameters-{side}",
                             className="clustering-parameter-group",
                             children=[
                                 self.layout.layout_dropdown(
-                                    id="hierarchical-linkage",
+                                    id=f"hierarchical-linkage-{side}",
                                     options_list=list(self.general.available_linkages),
                                     display_names=self.general.available_linkages,
                                     dropdown_title="Linkage",
                                 ),
 
                                 self.layout.layout_numeric_input(
-                                    id="hierarchical-cutoff",
+                                    id=f"hierarchical-cutoff-{side}",
                                     title="Cutoff value",
                                     init_value=5.0,
                                     min_value=0,
@@ -176,7 +176,7 @@ class ClusteringVisualisation():
                                 ),
 
                                 self.layout.layout_dropdown(
-                                    id="hierarchical-metric",
+                                    id=f"hierarchical-metric-{side}",
                                     options_list=list(self.general.hierarchical_metrics),
                                     display_names=self.general.hierarchical_metrics,
                                     dropdown_title="Metric",
@@ -194,7 +194,7 @@ class ClusteringVisualisation():
                         html.Label("Dimensionality Reduction algorithm", className="control-label"),
 
                         self.layout.layout_radio(
-                            id="dr-algorithm",
+                            id=f"dr-algorithm-{side}",
                             options=list(self.general.available_dr),
                             display_names=self.general.available_dr,
                             inline=True,
@@ -222,17 +222,26 @@ class ClusteringVisualisation():
                     ]
                 )
 
-    def layout_scatter_2d(self, figure_id, title="mRNA z-scores"):
+    def layout_scatter_2d(self, figure_id, side="left", title="mRNA z-scores"):
         return html.Div(
-                    className="visualization-card wide-card",
+                    className="visualization-card",
                     children=[
                         html.H3(title),
-                        self.layout_controls_zscores(),
+                        self.layout_controls_zscores(side=side),
                         dcc.Graph(
                             id=figure_id,
                             figure={}
                         ),
                     ]
                 )
+
+    def layout_2_scatter_2D(self, figure_id_left, figure_id_right, title_left="mRNA z-scores", title_right="mRNA z-scores"):
+        return html.Div(
+            className="visualization-pair",
+            children=[
+                self.layout_scatter_2d(figure_id_left, side="left", title=title_left),
+                self.layout_scatter_2d(figure_id_right, side="right", title=title_right)
+            ]
+        )
 
 
