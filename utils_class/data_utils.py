@@ -1,9 +1,12 @@
 import pandas as pd
-import plotly.express as px
 from preprocessing.impute_missing_data import write_imputed_data
+from utils_class.general_utils import GeneralUtils
 
 class DataUtils():
-    def __init__(self, FILEPATH="data/METABRIC.csv", FILEPATH_IMPUTED="data/METABRIC_imputed.csv"):
+    # The inheritance is to ensure coherence with what was done before, as some attributes were in this class before
+    # Ideally, every dependencies should be modified
+    def __init__(self, FILEPATH="data/METABRIC.csv", FILEPATH_IMPUTED="data/METABRIC_imputed.csv", general_utils:GeneralUtils=None):
+        self.general = GeneralUtils() if general_utils is None else general_utils
         # df : imputed dataset (complete)
         try:
             self.df = pd.read_csv(FILEPATH_IMPUTED, low_memory=False)
@@ -69,13 +72,6 @@ class DataUtils():
         self.df_extended_clinical_categorical_attr = self.clinical_categorical_attr + ["npi_group"]
         self.df_extended_clinical_numerical_attr = self.clinical_numerical_attr + ["overall_survival_years"]
 
-        self.categorical_palette = ["#0072B2", "#E69F00", "#009E73", 
-                                        "#F0E442", "#56B4E9", "#D55E00",
-                                        "#CC79A7", "#000000", "#999999", # Okabe - Ito : color-blind friendly color-palette (https://vizcept.com/blog/okabe-ito-palette-guide)
-                                        "#332288", "#004D40"]      # Extension (two colors) because one category has 11 possible values ; checked with https://davidmathlogic.com/colorblind/#%23000000-%23E69F00-%2356B4E9-%23009E73-%23F0E442-%230072B2-%23D55E00-%23CC79A7-%23999999-%23332288-%23004D40
-        self.sequential_palette = px.colors.sequential.Oranges
-        self.diverging_palette = ["#4A7BB7","#98CAE1", "#EAECCC","#FEDA88","#F67E4B","#A50026",]     # orange - blue for color-blindness
-
         self.display_names = self.column_name_display_name()
 
     # Return, for a column name of the dataset (clinical attributes only), if it is categorical or numerical
@@ -128,7 +124,7 @@ class DataUtils():
     def group_colors(self, column):
         categories = sorted(self.df_extended_npi_groups[column].unique(), key=str)
         if column == "npi_group":
-            palette = self.diverging_palette
+            palette = self.general.diverging_palette
         else:
             # TODO : faire un vrai tri selon les colonnes
             palette = self.categorical_palette

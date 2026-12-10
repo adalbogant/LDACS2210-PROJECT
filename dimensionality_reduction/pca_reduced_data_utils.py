@@ -27,6 +27,8 @@ class PCAReducedDataUtils():
     # ---------- HELPERS --------------
     def get_nb_components(self, explained_var):
         """Get number of components necessary to achieve a explained_variance cumulative ratio"""
+        if explained_var == 1:
+            return len(self.df_reduced_zscores.columns) - 1     # -1 for "patient_id"
         cumulative = self.df_reduced_variance["cumulative_ratio"].to_numpy()
 
         # searchsorted : find index where we would insert a data to remain sorted

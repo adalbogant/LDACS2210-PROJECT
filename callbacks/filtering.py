@@ -24,8 +24,6 @@ def set_range(filters, section, column, x_range):
 # CALLBACKS
 # -------------------
 def register_filter_callbacks(data):
-    # TODO : translate comments
-
     # Only one callback writing in the filter store, as Dash does not really allow (or yes but with many restrictions)
     # multiple callbacks writing in the same store
     @callback(

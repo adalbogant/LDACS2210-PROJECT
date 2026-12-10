@@ -5,18 +5,19 @@ import textwrap
 from lifelines import KaplanMeierFitter
 from utils_class.data_utils import DataUtils
 from utils_class.layout_utils import LayoutUtils
-
+from utils_class.general_utils import GeneralUtils
 
 class BasicGraphsFigures():
-    def __init__(self, data_utils: DataUtils):
+    def __init__(self, data_utils: DataUtils, general_utils:GeneralUtils=None):
         self.data = data_utils
+        self.general = GeneralUtils() if general_utils is None else general_utils
 
     def fig_stacked_normalised_bar_chart(self, df, column_x, column_color, barnorm, bargap=0.1):
         # barnorm : percent for normalised ; "" for real proportions
         label_legend = self.data.display_names.get(column_color, column_color)
         label_legend = "<br>".join(textwrap.wrap(label_legend, width=30))
 
-        figure = px.histogram(df, x=column_x, color=column_color, barmode="stack", color_discrete_sequence=self.data.categorical_palette,
+        figure = px.histogram(df, x=column_x, color=column_color, barmode="stack", color_discrete_sequence=self.general.categorical_palette,
                                 labels={column_color: label_legend})
 
         yaxis_title = "Percentage" if barnorm == "percent" else "Number of patients"
@@ -35,7 +36,7 @@ class BasicGraphsFigures():
     def fig_boxplot_categorical(self, df, column_x, column_y, column_color=None):
         label_legend = self.data.display_names.get(column_color, column_color)
         label_legend = "<br>".join(textwrap.wrap(label_legend, width=30))
-        figure = px.box(df, x=column_x, y=column_y, color=column_color, color_discrete_sequence=self.data.categorical_palette,
+        figure = px.box(df, x=column_x, y=column_y, color=column_color, color_discrete_sequence=self.general.categorical_palette,
                         labels={column_color: label_legend})
 
         figure.update_layout(
@@ -134,6 +135,9 @@ class BasicGraphsVisualisation():
 
     def layout_kaplan_meier(self, column_color="npi_group", group_color_dict=None):
         group_name = self.data.display_names.get(column_color, (" ".join(column_color.split('_'))))
+        # Certain clinical attributes does not make a lot of sense for filtering this view
+        clinical_attributes = [attr for attr in self.data.df_extended_clinical_categorical_attr if (attr != "death_from_cancer" and attr != "overall_survival_months" and attr != "overall_survival")]
+
         return html.Div(
                 className="visualization-card wide-card",
                 children=[
@@ -141,7 +145,7 @@ class BasicGraphsVisualisation():
                     html.Div(
                         className="parameter-kaplan-meier",
                         children=[
-                            self.layout.layout_dropdown("kaplan-meier-group-dropdown", self.data.df_extended_clinical_categorical_attr, init_value=column_color, class_name="dropdown-main-window-container")
+                            self.layout.layout_dropdown("kaplan-meier-group-dropdown", clinical_attributes, init_value=column_color, class_name="dropdown-main-window-container")
                         ]
                     ),
                     dcc.Graph(

@@ -475,6 +475,91 @@ body {
     min-height: 300px;
 }
 
+/* CLUSTERING CONTROLS */
+.clustering-selection-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+/* For alignment when the dropdown has the title */
+.clustering-selection-row .dropdown-container {
+    margin-bottom: 0;
+}
+
+.checkbox-container {
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+}
+
+.clustering-method-container {
+    display: flex;
+    align-items: center;
+}
+
+.radio-container {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+}
+
+.radio-label {
+    margin-right: 5px;
+    white-space: nowrap;
+}
+
+.clustering-parameters {
+    margin-top: 2px;
+}
+
+.dimensionality-reduction-controls {
+    margin-top: 5px;
+}
+
+.clustering-method-container {
+    display: flex;
+    align-items: center;
+}
+
+/* Clustering parameters */
+.clustering-parameters {
+    margin-top: 15px;
+}
+
+.clustering-parameter-group {
+    display: flex;
+    align-items: flex-end;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+/* Individual controls */
+.clustering-parameter-group > div {
+    flex: 1;
+    min-width: 120px;
+}
+
+.slider-container,
+.input-container,
+.dropdown-container {
+    margin-bottom: 2px;
+}
+
+.slider-container {
+    min-width: 160px;
+}
+
+
+.control-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 3px;
+    line-height: 1.2;
+}
+
 
 /* RESPONSIVE */
 @media (max-width: 900px) {

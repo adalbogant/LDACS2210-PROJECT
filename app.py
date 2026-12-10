@@ -10,6 +10,7 @@ import callbacks.filtering as flt
 import callbacks.clustering_callbacks as clust_cb
 from utils_class.data_utils import DataUtils
 from utils_class.layout_utils import LayoutUtils
+from utils_class.general_utils import GeneralUtils
 from utils_class.filter_utils import FilterManager
 
 
@@ -24,13 +25,14 @@ app = Dash()
 app.title = "METABRIC Dashboard"
 
 # Initialisations
-data_and_utils = DataUtils(FILEPATH, FILEPATH_IMPUTED)
+general_utils = GeneralUtils()
+data_and_utils = DataUtils(FILEPATH, FILEPATH_IMPUTED, general_utils=general_utils)
 layout_utils = LayoutUtils(data_and_utils)
 filter_manager = FilterManager(data_and_utils)
 basic_graphs_views = BasicGraphsVisualisation(data_and_utils, layout_utils)
 variable_overview_views = VariableOverviewVisualisation(data_and_utils, layout_utils)
 mutation_table_view = MutationTableVisualisation(data_and_utils)
-zscores_views = ClusteringVisualisation(data_and_utils)
+zscores_views = ClusteringVisualisation(data_and_utils, general_utils=general_utils)
 
 # Clustering and dimensionality reduction
 pca_reduction = PCAReducedDataUtils(data_and_utils)

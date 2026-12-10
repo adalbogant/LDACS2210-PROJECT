@@ -3,11 +3,14 @@ import plotly.express as px
 import textwrap
 from utils_class.data_utils import DataUtils
 from utils_class.layout_utils import LayoutUtils
+from utils_class.general_utils import GeneralUtils
 
 
 class VariableOverviewFigures():
-    def __init__(self, data_utils:DataUtils):
+    def __init__(self, data_utils:DataUtils, general_utils:GeneralUtils=None):
         self.data = data_utils
+        self.general = GeneralUtils() if general_utils is None else general_utils
+
 
     def fig_distribution(self, df, type_attribute, column_name):
         if self.data.get_variable_kind(type_attribute, column_name) == "categorical":
@@ -21,7 +24,7 @@ class VariableOverviewFigures():
             x=column_name,
             nbins=30,       # TODO : change that later
             labels={column_name: column_name},  # TODO :display names here ?
-            color_discrete_sequence=self.data.categorical_palette,
+            color_discrete_sequence=self.general.categorical_palette,
         )
         xaxis_title = self.data.display_names[column_name] + " z-scores" if type_attribute == "mRNA z-scores" else self.data.display_names[column_name]
         fig.update_layout(
@@ -49,7 +52,7 @@ class VariableOverviewFigures():
                 "y": self.data.display_names.get(column_name, column_name),
             },
             text_auto=".1%",        # Display proportions on the bars
-            color_discrete_sequence=self.data.categorical_palette,      # Color added for redundancy ; TODO : needed?
+            color_discrete_sequence=self.general.categorical_palette,      # Color added for redundancy ; TODO : needed?
         )
 
 
