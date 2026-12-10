@@ -49,9 +49,12 @@ filters_store = dcc.Store(
                     id="active-filters",
                     data={
                         "clinical": {},
+                        "clinical_exclude" : {},        # Excluded categories (when we click in the scatter plot)
                         "clinical_ranges": {},
                         "mrna_ranges": {},
-                        "genes": []
+                        "genes": [],
+                        "patients" : [],        # Patient ID kept
+                        "excluded_patients" : [],   
                     },
                     storage_type="memory"       # Filters kept during navigation between tabs
                 )

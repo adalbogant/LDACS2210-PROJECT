@@ -1,6 +1,7 @@
 import base64
 import numpy as np
 from dash import Input, Output, State, callback
+import plotly.graph_objects as go
 from utils_class.general_utils import GeneralUtils
 
 def register_clustering_callbacks(workflow, clustering_views, filter_manager, general_utils:GeneralUtils=None): 
@@ -166,7 +167,13 @@ def register_clustering_callbacks(workflow, clustering_views, filter_manager, ge
 
             # 1. Apply global filters
             df_filtered = filter_manager.apply_filters(filters)
-
+            if df_filtered.empty:
+                empty_fig = go.Figure()
+                empty_fig.add_annotation(
+                    text="No patients match the active filters",
+                    showarrow=False, font=dict(size=14)
+                )
+                return empty_fig, "No matching patients"
             # 2. Prepare clustering parameters
             enabled = "enabled" in (clustering_enabled or [])
 
@@ -214,6 +221,15 @@ def register_clustering_callbacks(workflow, clustering_views, filter_manager, ge
             coloring_label = "cluster" if enabled else coloring
 
             # 5. Run workflow
+            # If too little points for kmeans (compared to the number of clusters) -> go to clinical attributes
+            if enabled and (
+                (clustering_algo == "kmeans" and len(df_filtered) < clustering_params["n_clusters"])
+                or (clustering_algo == "hierarchical" and len(df_filtered) < 2)
+            ):
+                clustering_algo = None
+                clustering_params = {}
+                coloring_label = coloring
+                enabled = False
             X_2d, color_values, color_label, patients_ids = workflow.run_workflow(
                 df_filtered=df_filtered,
                 pca_explained_var=pca_variance / 100,
@@ -244,24 +260,23 @@ def register_clustering_callbacks(workflow, clustering_views, filter_manager, ge
             patient_id = None
             if hover_data and hover_data.get("points") and other_figure:
                 point = hover_data["points"][0]
-
                 curve_number = point["curveNumber"]
                 point_number = point["pointNumber"]
+                traces = other_figure.get("data", [])
 
-                trace = other_figure["data"][curve_number]
-                customdata = trace["customdata"]
+                if curve_number < len(traces):
+                    trace = traces[curve_number]
+                    customdata = trace.get("customdata")
 
-                if isinstance(customdata, dict):
-                    # Decode Plotly's binary representation
-                    ids = np.frombuffer(
-                        base64.b64decode(customdata["bdata"]),
-                        dtype=np.dtype(customdata["dtype"])
-                    )
-
-                    patient_id = ids[point_number]
-                else:
-                    # Regular list representation
-                    patient_id = customdata[point_number][0]
+                    if isinstance(customdata, dict) and "bdata" in customdata:
+                        ids = np.frombuffer(
+                            base64.b64decode(customdata["bdata"]),
+                            dtype=np.dtype(customdata["dtype"])
+                        ).ravel()
+                        if point_number < len(ids):
+                            patient_id = ids[point_number]
+                    elif customdata and point_number < len(customdata):
+                        patient_id = customdata[point_number][0]
 
             figure = clustering_views.figure_maker.highlight_patient(
                 figure, patient_id

@@ -21,6 +21,12 @@ class FilterManager:
             # We transform to str because values coming from click on graph come as string (1 -> "1")
             mask &= df[column].astype(str).isin([str(v) for v in values])
 
+        # Clinical categorical exclusions (ex: legend click on scatter plots)
+        for column, values in filters.get("clinical_exclude", {}).items():
+            if column in exclude or not values:
+                continue
+            mask &= ~df[column].astype(str).isin([str(v) for v in values])
+
         # Ranges (including min/max)
         for section in ("clinical_ranges", "mrna_ranges"):
             for column, bounds in filters.get(section, {}).items():
@@ -33,5 +39,15 @@ class FilterManager:
 
         if selected_genes:
             mask &= (df[selected_genes] != "0").all(axis=1)  # We want patients with ALL mutations
+
+        # Patient ID selection (lasso / box select)
+        selected_patients = filters.get("patients", [])
+        if selected_patients:
+            mask &= df["patient_id"].isin(selected_patients)
+
+        # Patient ID exclusion (ex: legend click on a cluster)
+        excluded_patients = filters.get("excluded_patients", [])
+        if excluded_patients:
+            mask &= ~df["patient_id"].isin(excluded_patients)
 
         return df[mask]

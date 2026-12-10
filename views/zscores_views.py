@@ -13,8 +13,9 @@ class ClusteringFigures():
         self.general = GeneralUtils() if general_utils is None else general_utils
 
     def fig_scatter_2d(self, X_2d, color_values, color_label, patient_ids, xaxis_title="x", yaxis_title="y", title=None):
-        if color_label == "cluster" and len(set(color_values)) < 12:        # Transform the cluster to categorical variable only if not too much cluster
-                    color_values = color_values.astype(str)
+        if color_label in self.data.clinical_categorical_attr or(
+            color_label == "cluster" and len(set(color_values)) < 12):
+            color_values = pd.Series(color_values).astype(str)
         
         # DataFrame necessary to have "custom_data" and be able to highlight a point based on another point patient id
         df_plot = pd.DataFrame({
@@ -41,9 +42,11 @@ class ClusteringFigures():
             )
         )
 
+        # Save raw category name in `meta` before wrapping `name` with <br>
         # Wrap legend labels (otherwise, the graph would be super squished)
         figure.for_each_trace(
             lambda trace: trace.update(
+                meta=str(trace.name),
                 name="<br>".join(textwrap.wrap(str(trace.name), width=20))
             )
         )
@@ -53,7 +56,9 @@ class ClusteringFigures():
             yaxis_title=yaxis_title,
             title=title,
             legend_title_text=label_legend,
-            coloraxis_colorbar_title_text = color_label
+            coloraxis_colorbar_title_text = color_label,
+            dragmode="lasso",
+            legend=dict(itemdoubleclick=False)
         )
 
         return figure
