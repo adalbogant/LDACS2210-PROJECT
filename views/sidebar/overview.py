@@ -42,10 +42,15 @@ class VariableOverviewFigures():
 
         categories = [str(value) for value in proportions.index]
         wrapped_categories = ["<br>".join(textwrap.wrap(label, width=20)) for label in categories]
+        # Estimate the number of lines needed for each category
+        number_of_lines = [
+            label.count("<br>") + 1
+            for label in wrapped_categories
+        ]
 
         fig = px.bar(
             x=proportions.values,
-            y=wrapped_categories,
+            y=categories,
             orientation="h",
             labels={
                 "x": "Proportion",
@@ -55,6 +60,14 @@ class VariableOverviewFigures():
             color_discrete_sequence=self.general.categorical_palette,      # Color added for redundancy ; TODO : needed?
         )
 
+        # Update the yaxis to have line break when column names are too long
+        fig.update_yaxes(
+            tickmode="array",
+            tickvals=categories,
+            ticktext=wrapped_categories,
+            automargin=True,
+        )
+
 
         fig.update_layout(
             xaxis_title="Proportion",
@@ -62,7 +75,8 @@ class VariableOverviewFigures():
             xaxis_tickformat=".0%",
             xaxis_range=[0, 1],
             showlegend=False,
-            height=max(280,  2 * len("".join(categories)) + 100)
+            height = max(280, 15 * sum(number_of_lines) + 100),
+            margin=dict(l=20, r=20, t=10, b=50),
         )
 
         return fig
@@ -175,7 +189,7 @@ class VariableOverviewVisualisation():
                                 id="overview-graph",
                                 className="graph-placeholder",
                                 config={"displayModeBar": False},
-                                style={"height": "280px", "width": "100%"},     # Width = 100% of the sidebar ; Fixed height
+                                style={"width": "100%"},     # Width = 100% of the sidebar ; Fixed height
                             )
                         ]
                     ),
