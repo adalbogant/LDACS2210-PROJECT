@@ -487,6 +487,13 @@ body {
 .visualization-pair .visualization-card {
     min-width: 0;
     width: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+/* The figure is pushed to the bottom (so that when controls are different, the figures are still aligned */
+.visualization-pair .visualization-card > :last-child {
+    margin-top: auto;
 }
 
 /* CLUSTERING CONTROLS */
@@ -579,6 +586,17 @@ body {
     font-weight: 600;
     margin-bottom: 3px;
     line-height: 1.2;
+}
+
+.ari-banner {
+    grid-column: 1 / -1;
+    background-color: #FFFFFF;
+    color: #0072B2;
+    border: 1px solid #c5dce8;
+    border-radius: 5px;
+    padding: 10px 15px;
+    font-size: 13px;
+    font-weight: 600;
 }
 
 

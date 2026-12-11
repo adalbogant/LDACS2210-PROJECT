@@ -9,9 +9,29 @@ class ClusteringEvaluator():
     def __init__(self, X, labels, metric="euclidean", random_state=42):
         self.labels = labels
         self.X = X
+
+        unique_labels = set(self.labels)
+        self.n_clusters = len(unique_labels - {-1})  # Noise label of DBSCAN = -1 => to exclude
+        self.noise_ratio = float(np.mean(self.labels == -1))
+
         # Intrinsec quality of the clustering
-        self.silhouette_score = silhouette_score(X, labels, metric=metric, random_state=random_state)
-        self.dbi = davies_bouldin_score(X, labels)  # Closer to 0 = better (cluster dense and separated)
+        # At least 2 distincts groups
+        n_groups = len(unique_labels)
+        if 2 <= n_groups < len(self.labels):
+            self.silhouette_score = float(silhouette_score(X, self.labels, metric=metric, random_state=random_state))
+            self.dbi = float(davies_bouldin_score(X, self.labels))  # Closer to 0 = better (cluster dense and separated)
+        else:
+            self.silhouette_score = None
+            self.dbi = None
+
+    @staticmethod
+    def compare_partitions(labels_a, labels_b):
+        """
+        Adjusted Rand Index between two clusterings (1 = identical, 0 = random)
+        Rand Index is roughly : (TN + TP) / (TN + TP + FN + FP)
+        Adjusted Rand Index removes "luck" from the equation
+        """
+        return float(adjusted_rand_score(labels_a, labels_b))
 
 
     # Link between the clustering and existing clinical attribute (or two clinical attributes)

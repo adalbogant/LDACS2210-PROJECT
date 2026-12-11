@@ -1,5 +1,6 @@
 from dash import html, dcc
 import plotly.express as px
+import plotly.graph_objects as go
 import pandas as pd
 import textwrap
 
@@ -104,6 +105,46 @@ class ClusteringFigures():
             )
         )
 
+        return figure
+
+    def fig_rnx_comparison(self, rnx_left, label_left, rnx_right, label_right):
+        figure = go.Figure()
+        palette = self.general.categorical_palette
+
+        figure.add_trace(go.Scatter(
+            x=rnx_left["K"],
+            y=rnx_left["r_nx"],
+            mode="lines",
+            name=f"Left — {label_left} (AUC = {rnx_left['auc']:.3f})",
+            line=dict(color=palette[0], width=2.5),
+            hovertemplate="K = %{x}<br>R_NX(K) = %{y:.3f}<extra>Left</extra>",
+        ))
+
+        figure.add_trace(go.Scatter(
+            x=rnx_right["K"],
+            y=rnx_right["r_nx"],
+            mode="lines",
+            name=f"Right — {label_right} (AUC = {rnx_right['auc']:.3f})",
+            line=dict(color=palette[1], width=2.5, dash="dash"),
+            hovertemplate="K = %{x}<br>R_NX(K) = %{y:.3f}<extra>Right</extra>",
+        ))
+
+        # Reference line : R_NX(K) = 0 (random projection)
+        figure.add_hline(
+            y=0, line_dash="dot", line_color="#888",
+            annotation_text="Random baseline (0)",
+            annotation_position="bottom right",
+        )
+
+        figure.update_layout(
+            xaxis_title="Neighborhood size K (log scale)",
+            yaxis_title="R_NX(K)",
+            xaxis_type="log",
+            yaxis=dict(range=[-0.05, 1.02]),
+            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
+            margin=dict(l=50, r=20, t=40, b=45),
+            height=320,
+        )
         return figure
 
 class ClusteringVisualisation():
@@ -327,6 +368,50 @@ class ClusteringVisualisation():
                 self.layout_scatter_2d(figure_id_left, side="left", title=title_left),
                 self.layout_scatter_2d(figure_id_right, side="right", title=title_right)
             ]
+        )
+
+    def layout_metrics_table(self, metrics_dict):
+        return html.Table(
+            html.Tbody([
+                html.Tr([
+                    html.Td(label, className="stats-label"),
+                    html.Td(str(value), className="stats-value"),
+                ])
+                for label, value in metrics_dict.items()
+            ]),
+            className="stats-table",    # Once again, same behaviour
+        )
+
+    def layout_quality_section(self):
+        return html.Div(
+            className="wide-card",
+            style={"display": "contents"},  # Children aligns in parent visualization grid
+            children=[
+                html.Div(
+                    className="visualization-card",
+                    children=[
+                        html.H3("Clustering quality — Left"),
+                        html.Div(id="clustering-metrics-left"),
+                    ],
+                ),
+                html.Div(
+                    className="visualization-card",
+                    children=[
+                        html.H3("Clustering quality — Right"),
+                        html.Div(id="clustering-metrics-right"),
+                    ],
+                ),
+                html.Div(id="clustering-ari-banner",
+                         className="ari-banner",
+                        style={"display": "none"}),
+                html.Div(
+                    className="visualization-card wide-card",
+                    children=[
+                        html.H3("Dimensionality reduction quality — R_NX(K) (Left vs Right)"),
+                        dcc.Graph(id="dr-rnx-graph", figure={}),
+                    ],
+                ),
+            ],
         )
 
 

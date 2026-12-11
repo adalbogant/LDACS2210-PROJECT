@@ -183,7 +183,7 @@ zscores = html.Div(
     className="visualization-grid",
     children=[
         zscores_views.layout_2_scatter_2D("scatterplot-clustering-left", "scatterplot-clustering-right"),
-        # TODO : here, add qualitative metrics if possible (about clustering and DR)
+        zscores_views.layout_quality_section(),
     ]
 )
 
