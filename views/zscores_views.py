@@ -16,7 +16,7 @@ class ClusteringFigures():
                        xaxis_title="x", yaxis_title="y", title=None, all_categories=None):
         is_discrete = (
             color_label in self.data.clinical_categorical_attr
-            or ((color_label == "cluster" and len(set(color_values)) < 12) and all_categories is not None)  # if more than 11 clusters, do not count them as discrete
+            or (color_label in self.data.cluster_label_cols and all_categories is not None and len(set(color_values)) < 12)  # if more than 11 clusters, do not count them as discrete
         )
         if is_discrete:
             color_values = pd.Series(color_values).astype(str)

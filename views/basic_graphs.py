@@ -47,7 +47,7 @@ class BasicGraphsFigures():
 
     def fig_kaplan_meier(self, df, column_color="npi_group", group_color_dict=None):
         if (group_color_dict is None):
-            group_color_dict = self.data.group_colors(column_color)
+            group_color_dict = self.data.group_colors(column_color, df=df)
         figure = go.Figure()
         kaplan_meier = KaplanMeierFitter()
 

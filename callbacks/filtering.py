@@ -74,6 +74,8 @@ def register_filter_callbacks(data):
                             # Correspond to the X button for filters' badges ; the ID is given by a dict to avoid dynamic issue (as button are created dynamically)
                             # section : clinical, clinical_ranges, mrna_ranges, genes
                             # key : cohort, name of a gene...
+        Input("cluster-labels-left", "data"),
+        Input("cluster-labels-right", "data"),
         State("active-filters", "data"),
         State("attribute-dropdown", "value"),
         State("variable-dropdown", "value"),
@@ -89,6 +91,7 @@ def register_filter_callbacks(data):
     def update_filters(genes, ov_click, ov_select, bar_click,
         left_select, right_select, left_restyle, right_restyle,
         _n_clicks,
+        cluster_labels_left, cluster_labels_right,
         current, attribute, variable, bar_x,
         clust_en_left, clust_en_right,
         color_left, color_right,
@@ -120,6 +123,12 @@ def register_filter_callbacks(data):
 
         elif prop == "gene-checklist.value":
             filters["genes"] = genes or []
+
+        # 
+        elif prop in ("cluster-labels-left.data", "cluster-labels-right.data"):
+            col = "cluster_left" if prop.startswith("cluster-labels-left") else "cluster_right"
+            filters["clinical"].pop(col, None)
+            filters["clinical_exclude"].pop(col, None)
 
         # If the value is None, it is because we set clickData & co to None when returning (to make a distinction between two successive clicks on the same
         # element, as Dash only keeps the last click)
@@ -160,7 +169,7 @@ def register_filter_callbacks(data):
                 is_left = prop.startswith("scatterplot-clustering-left")
                 fig = fig_left if is_left else fig_right
                 clust_enabled = "enabled" in ((clust_en_left if is_left else clust_en_right) or [])
-                color_col = color_left if is_left else color_right
+                color_col = ("cluster_left" if is_left else "cluster_right") if clust_enabled else (color_left if is_left else color_right)
 
                 visibilities = edits["visible"]
                 if not isinstance(visibilities, list):
@@ -170,18 +179,9 @@ def register_filter_callbacks(data):
                 for idx, vis in zip(trace_indices, visibilities):
                     if vis != "legendonly" or idx >= len(traces):
                         continue
-                    trace = traces[idx]
+                    raw_cat = traces[idx].get("meta") or traces[idx].get("legendgroup") or traces[idx].get("name", "")
+                    add_excluded_category(filters, color_col, raw_cat)
 
-                    if clust_enabled:
-                        # clustering mode : exclude clicked patient
-                        cluster_ids = extract_patient_ids_from_trace(trace)
-                        existing = set(filters.get("excluded_patients", []))
-                        filters["excluded_patients"] = sorted(existing | set(cluster_ids))
-                    else:
-                        # Clinical variable mode : exclude clicked category
-                        raw_cat = trace.get("meta") or trace.get("legendgroup") or trace.get("name", "")
-                        add_excluded_category(filters, color_col, raw_cat)
-        
         if filters == current:                  # If the filters didn't change -> do not call the other callbacks (figures, badges, checklist)
             return (no_update, no_update, *RESET_EVENTS)
         return (filters, checklist, *RESET_EVENTS)     # ClickData and SelectData are put to 0 
@@ -213,7 +213,5 @@ def register_filter_callbacks(data):
             badges.append(badge(f"Mutated {names.get(gene, gene)}", "genes", gene))
         if filters.get("patients"):
             badges.append(badge(f"Selected patients ({len(filters['patients'])})", "patients", "all"))
-        if filters.get("excluded_patients"):
-            badges.append(badge(f"Excluded points ({len(filters['excluded_patients'])})", "excluded_patients", "all"))
 
         return badges or html.Span("No active filters", className="empty-filters")

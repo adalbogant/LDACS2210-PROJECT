@@ -7,30 +7,43 @@ class FilterManager:
     def __init__(self, data_utils: DataUtils):
         self.data = data_utils
 
-    def apply_filters(self, filters, exclude=(), df=None):
+    def attach_cluster_labels(self, df, labels_left=None, labels_right=None):
+        if not labels_left and not labels_right:
+            return df
+        df = df.copy()
+        pid_str = df["patient_id"].astype(str)
+        for col, store in (("cluster_left", labels_left), ("cluster_right", labels_right)):
+            if store and store.get("labels"):
+                mapped = pid_str.map(store["labels"])
+                # str si catégoriel (< 12 clusters), sinon numérique (colorbar continue)
+                df[col] = mapped.astype(str) if store.get("categories") else mapped
+        return df
+
+    def apply_filters(self, filters, exclude=(), df=None, labels_left=None, labels_right=None):
         # Exclude : exclude the filtering for some columns
         # e.g. if we filter based on the graph for Cohort, we don't want that graph to be 
         if df is None:
             df = self.data.df
+        df = self.attach_cluster_labels(df, labels_left, labels_right)
         mask = pd.Series(True, index=df.index)
 
-        # Clinical categorical filters
+        # Clinical categorical filters (inclusion)
         for column, values in filters.get("clinical", {}).items():
-            if column in exclude or not values:
+            if column in exclude or not values or column not in df.columns:
                 continue
             # We transform to str because values coming from click on graph come as string (1 -> "1")
             mask &= df[column].astype(str).isin([str(v) for v in values])
 
         # Clinical categorical exclusions (ex: legend click on scatter plots)
         for column, values in filters.get("clinical_exclude", {}).items():
-            if column in exclude or not values:
+            if column in exclude or not values or column not in df.columns:
                 continue
             mask &= ~df[column].astype(str).isin([str(v) for v in values])
 
         # Ranges (including min/max)
         for section in ("clinical_ranges", "mrna_ranges"):
             for column, bounds in filters.get(section, {}).items():
-                if column in exclude:
+                if column in exclude or column not in df.columns:
                     continue
                 mask &= df[column].between(bounds["min"], bounds["max"])
         
@@ -50,4 +63,4 @@ class FilterManager:
         if excluded_patients:
             mask &= ~df["patient_id"].isin(excluded_patients)
 
-        return df[mask]
+        return df[mask] 

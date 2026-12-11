@@ -74,9 +74,12 @@ class DataUtils():
 
         self.display_names = self.column_name_display_name()
 
+        # To add clusters as "legit" columns
+        self.cluster_label_cols = ("cluster_left", "cluster_right")
+
     # Return, for a column name of the dataset (clinical attributes only), if it is categorical or numerical
     def get_clinical_attribute_clinical_numerical(self, column_name):
-        if column_name in self.clinical_categorical_attr:
+        if column_name in self.clinical_categorical_attr or column_name in self.cluster_label_cols:
             return "categorical"
         elif column_name in self.clinical_numerical_attr:
             return "numerical"
@@ -104,7 +107,8 @@ class DataUtils():
         for gene_mut in self.df_genes:
             # Remove the suffix _mut to the gene
             display_names[gene_mut] = gene_mut.split("_")[0]
-
+        display_names["cluster_left"] = "Cluster labels (left)"
+        display_names["cluster_right"] = "Cluster labels (right)"
         return display_names
 
     # Define the thresholds to draw the different group of survival curves (found at https://link.springer.com/article/10.1007/s12253-008-9067-3)
@@ -121,12 +125,13 @@ class DataUtils():
             return "Poor (NPI < 6.4)"
         return "Very Poor (NPI > 6.4)"
 
-    def group_colors(self, column):
-        categories = sorted(self.df_extended_npi_groups[column].unique(), key=str)
+    def group_colors(self, column, df=None):
+        df = self.df_extended_npi_groups if df is None else df
+        categories = sorted(df[column].unique(), key=str)
         if column == "npi_group":
             palette = self.general.diverging_palette
         else:
             # TODO : faire un vrai tri selon les colonnes
-            palette = self.categorical_palette
+            palette = self.general.categorical_palette
         # TODO : differentiate between qualitative, sequential & diverging
         return {c: palette[i % len(palette)] for i, c in enumerate(categories)}

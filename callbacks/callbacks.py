@@ -1,16 +1,73 @@
-from dash import Input, Output, callback
+from dash import Input, Output, State, callback, no_update
+
+def available_cluster_cols(labels_left, labels_right):
+    cols = []
+    if labels_left and labels_left.get("categories"):
+        cols.append("cluster_left")
+    if labels_right and labels_right.get("categories"):
+        cols.append("cluster_right")
+    return cols
 
 
 def register_basic_graphs_callbacks(figure_maker, filter_manager):
+    # Update the dropdowns to include clusters if clustering is enabled
+    @callback(
+        Output("barchart-xaxis-dropdown", "options"),
+        Output("barchart-xaxis-dropdown", "value"),
+        Output("barchart-color-dropdown", "options"),
+        Output("barchart-color-dropdown", "value"),
+        Output("boxplot-xaxis-dropdown", "options"),
+        Output("boxplot-xaxis-dropdown", "value"),
+        Output("boxplot-color-dropdown", "options"),
+        Output("boxplot-color-dropdown", "value"),
+        Output("kaplan-meier-group-dropdown", "options"),
+        Output("kaplan-meier-group-dropdown", "value"),
+        Input("cluster-labels-left", "data"),
+        Input("cluster-labels-right", "data"),
+        State("barchart-xaxis-dropdown", "value"),
+        State("barchart-color-dropdown", "value"),
+        State("boxplot-xaxis-dropdown", "value"),
+        State("boxplot-color-dropdown", "value"),
+        State("kaplan-meier-group-dropdown", "value"),
+    )
+    def update_clinical_dropdowns(
+        labels_left, labels_right,
+        bar_x, bar_c, box_x, box_c, km_g
+    ):
+        data = figure_maker.data
+        names = data.display_names
+        clust_cols = available_cluster_cols(labels_left, labels_right)
+
+        base_cols = clust_cols + list(data.clinical_categorical_attr)
+        base_opts = [{"label": names.get(c, c), "value": c} for c in base_cols]
+
+        km_excluded = {"death_from_cancer", "overall_survival_months", "overall_survival"}
+        km_cols = clust_cols + [c for c in data.df_extended_clinical_categorical_attr if c not in km_excluded]
+        km_opts = [{"label": names.get(c, c), "value": c} for c in km_cols]
+
+        return (
+            base_opts, bar_x if bar_x in base_cols else "cohort",
+            base_opts, bar_c if bar_c in base_cols else "pam50_+_claudin-low_subtype",
+            base_opts, box_x if box_x in base_cols else base_cols[0],
+            base_opts, box_c if box_c in base_cols else base_cols[0],
+            km_opts, km_g if km_g in km_cols else "npi_group",
+        )
+
     @callback(
         Output("stacked-normalised-bar-chart", "figure"),
         Input("barchart-xaxis-dropdown", "value"),
         Input("barchart-color-dropdown", "value"),
         Input("normalized-stacked-radio", "value"),
         Input("active-filters", "data"),
+        Input("cluster-labels-left", "data"),
+        Input("cluster-labels-right", "data"),
     )
-    def update_bar(x, color, barnorm, filters):
-        df = filter_manager.apply_filters(filters, exclude={x})     # x : variable whose graph is being displayed in the overview
+    def update_bar(x, color, barnorm, filters, labels_left, labels_right):
+        df = filter_manager.apply_filters(
+            filters, exclude={x}, labels_left=labels_left, labels_right=labels_right
+        )
+        if x not in df.columns or color not in df.columns:
+            return no_update
         return figure_maker.fig_stacked_normalised_bar_chart(df, x, color, barnorm)
 
     @callback(
@@ -19,33 +76,56 @@ def register_basic_graphs_callbacks(figure_maker, filter_manager):
         Input("boxplot-yaxis-dropdown", "value"),
         Input("boxplot-color-dropdown", "value"),
         Input("active-filters", "data"),
+        Input("cluster-labels-left", "data"),
+        Input("cluster-labels-right", "data"),
     )
-    def update_box(x, y, color, filters):
-        df = filter_manager.apply_filters(filters)
+    def update_box(x, y, color, filters, labels_left, labels_right):
+        df = filter_manager.apply_filters(
+            filters, labels_left=labels_left, labels_right=labels_right
+        )
+        if x not in df.columns or color not in df.columns:
+            return no_update
         return figure_maker.fig_boxplot_categorical(df, x, y, color)
 
     @callback(
         Output("kaplan-meier", "figure"),
         Input("kaplan-meier-group-dropdown", "value"),
         Input("active-filters", "data"),
+        Input("cluster-labels-left", "data"),
+        Input("cluster-labels-right", "data"),
     )
-    def update_kaplan_meier(group, filters):
-        updated_df = filter_manager.apply_filters(filters, df=figure_maker.data.df_extended_npi_groups)
-        return figure_maker.fig_kaplan_meier(updated_df, group)
-
+    def update_kaplan_meier(group, filters, labels_left, labels_right):
+        # Fixed colors !
+        full_df = filter_manager.attach_cluster_labels(
+            figure_maker.data.df_extended_npi_groups, labels_left, labels_right
+        )
+        if group not in full_df.columns:
+            return no_update
+        color_dict = figure_maker.data.group_colors(group, df=full_df)
+        updated_df = filter_manager.apply_filters(
+            filters, df=figure_maker.data.df_extended_npi_groups,
+            labels_left=labels_left, labels_right=labels_right,
+        )
+        return figure_maker.fig_kaplan_meier(updated_df, group, group_color_dict=color_dict)
 
 
 def register_overview_callbacks(overview, filter_manager):
-    # LINK SECOND DROPDOWN (column name) TO THE FIRST (type of attribute)
+    # LINK SECOND DROPDOWN (column name) TO THE FIRST (type of attribute) + CLUSTERS
     @callback(
         Output("variable-dropdown", "options"),
         Output("variable-dropdown", "value"),
         Input("attribute-dropdown", "value"),
+        Input("cluster-labels-left", "data"),
+        Input("cluster-labels-right", "data"),
+        State("variable-dropdown", "value"),
     )
-    def update_variable_dropdown(selected_attribute):
-        variables = overview.data.df_type_data_dict[selected_attribute]
+    def update_variable_dropdown(selected_attribute, labels_left, labels_right, current_var):
+        variables = list(overview.data.df_type_data_dict[selected_attribute])
+        if selected_attribute == "Clinical attributes":
+            variables = available_cluster_cols(labels_left, labels_right) + variables
         options = [{"label": overview.data.display_names[v], "value": v} for v in variables]
-        return options, variables[0]
+        value = current_var if current_var in variables else variables[0]
+        return options, value
 
     # LINK THE FIGURE & DISPLAYED STATS TO THE CHOSEN VARIABLE
     @callback(
@@ -54,12 +134,19 @@ def register_overview_callbacks(overview, filter_manager):
         Input("attribute-dropdown", "value"),
         Input("variable-dropdown", "value"),
         Input("active-filters", "data"),
+        Input("cluster-labels-left", "data"),
+        Input("cluster-labels-right", "data"),
     )
-    def update_variable_overview(attribute, variable, filters):
-        df = filter_manager.apply_filters(filters, exclude={variable})
+    def update_variable_overview(attribute, variable, filters, labels_left, labels_right):
+        df = filter_manager.apply_filters(
+            filters, exclude={variable}, labels_left=labels_left, labels_right=labels_right
+        )
+        if variable not in df.columns:
+            return no_update, no_update
         fig = overview.figure_maker.fig_distribution(df, attribute, variable)
 
-        # Stats are filtered (>< figure)
-        df_stats = filter_manager.apply_filters(filters)
+        df_stats = filter_manager.apply_filters(
+            filters, labels_left=labels_left, labels_right=labels_right
+        )
         stats = overview.figure_maker.get_stats(df_stats, attribute, variable)
         return fig, overview.layout_stats_table(stats)

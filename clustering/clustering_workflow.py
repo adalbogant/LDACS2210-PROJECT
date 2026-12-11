@@ -84,6 +84,27 @@ class ClusteringWorkflow():
 
         return df_filtered[coloring].to_numpy()
 
+    def compute_cluster_store(self, pca_explained_var, clustering_algo, clustering_params):
+        if clustering_algo is None:
+            return None
+
+        cache_key = (
+            pca_explained_var,
+            clustering_algo,
+            tuple(sorted(clustering_params.items())),
+        )
+        if cache_key not in self._clustering_cache:
+            X_all, all_patient_ids = self.get_clustering_input(pca_explained_var)
+            labels_all = self.compute_clustering(X_all, clustering_algo, clustering_params)
+            unique_clusters = sorted(set(labels_all))
+            self._clustering_cache[cache_key] = {
+                "labels": {str(int(pid)): int(lbl) for pid, lbl in zip(all_patient_ids, labels_all)},
+                # Categorical variable only if n_clusters < 12 (because we only have 11 colors, and it's just too much otherwise)
+                "categories": [str(int(c)) for c in unique_clusters] if len(unique_clusters) < 12 else None,
+            }
+
+        return self._clustering_cache[cache_key]
+
     def run_workflow(self, df_filtered, pca_explained_var,
                         clustering_algo, clustering_params,
                         dr_algo, dr_params,

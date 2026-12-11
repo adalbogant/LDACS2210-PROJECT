@@ -54,13 +54,24 @@ filters_store = dcc.Store(
                         "mrna_ranges": {},
                         "genes": [],
                         "patients" : [],        # Patient ID kept
-                        "excluded_patients" : [],   
                     },
                     storage_type="memory"       # Filters kept during navigation between tabs
                 )
 
 # Filtering
 flt.register_filter_callbacks(data_and_utils)
+
+# Labels stores -> to have them as "categorical variables"
+cluster_labels_left_store = dcc.Store(
+    id="cluster-labels-left",
+    data=None,
+    storage_type="memory"
+)
+cluster_labels_right_store = dcc.Store(
+    id="cluster-labels-right",
+    data=None,
+    storage_type="memory"
+)
 
 # --------------------------------------------------
 # HEADER
@@ -183,6 +194,8 @@ app.layout = html.Div(
     className="dashboard",
     children=[
         filters_store,
+        cluster_labels_left_store,
+        cluster_labels_right_store,
         header,
 
         html.Div(

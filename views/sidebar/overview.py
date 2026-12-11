@@ -140,7 +140,7 @@ class VariableOverviewVisualisation():
                 self.layout.layout_dropdown("attribute-dropdown", 
                                             options_list=self.data.type_data_names[:2],
                                             init_value=self.default_type_data,
-                                            dropdown_title="Type of attributes"),
+                                            dropdown_title="Type of attribute"),
                 self.layout.layout_dropdown("variable-dropdown", 
                                             options_list=self.data.df_type_data_dict[self.default_type_data],
                                             init_value=self.default_column_name,
