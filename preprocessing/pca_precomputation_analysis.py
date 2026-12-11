@@ -78,6 +78,11 @@ def save_all(df, df_zscores_columns, output_zscores_filepath="data/pca/METABRIC_
     var_df.to_csv(output_variance_filepath, index=False)
     return pca, scores_df, var_df
 
+def write_pca(output_zscores_filepath="data/pca/METABRIC_pca_zcores_all.csv", 
+            output_variance_filepath="data/pca/METABRIC_pca_zscores_variance.csv"):
+    data = DataUtils()
+    pca, scores_df, var_df = save_all(data.df, data.df_zscores, output_zscores_filepath, output_variance_filepath)
+
 
 if __name__ == "__main__":
     data = DataUtils()

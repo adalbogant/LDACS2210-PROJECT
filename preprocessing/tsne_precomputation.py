@@ -38,6 +38,12 @@ def save_all(df, df_zscores_columns, perplexity=30.0):
     scores_df.to_csv(output_zscores_filepath, index=False)
     return tsne, scores_df
 
+def write_tsne():
+    general = GeneralUtils()
+    data = DataUtils(general_utils=general)
+    for perplexity in general.tsne_precomputed_perplexity:
+        _, _ = save_all(data.df, data.df_zscores, perplexity)
+
 
 if __name__ == "__main__":
     general = GeneralUtils()

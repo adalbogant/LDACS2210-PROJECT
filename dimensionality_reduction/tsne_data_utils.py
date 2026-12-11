@@ -1,5 +1,6 @@
 import pandas as pd
 from sklearn.manifold import TSNE
+from preprocessing.tsne_precomputation import write_tsne
 from utils_class.data_utils import DataUtils
 from utils_class.general_utils import GeneralUtils
 
@@ -13,7 +14,11 @@ class TSNEUtils():
         # 1. Compute t-SNE reduction
         if perplexity in self.general.tsne_precomputed_perplexity:
             if int(perplexity) == perplexity:
-                df_reduced_zscores = pd.read_csv(f"data/tsne/METABRIC_tsne_zscores_perplexity{str(perplexity).split(".")[0]}_0.csv")
+                try:
+                    df_reduced_zscores = pd.read_csv(f"data/tsne/METABRIC_tsne_zscores_perplexity{str(perplexity).split(".")[0]}_0.csv")
+                except FileNotFoundError:
+                    write_tsne()
+                    df_reduced_zscores = pd.read_csv(f"data/tsne/METABRIC_tsne_zscores_perplexity{str(perplexity).split(".")[0]}_0.csv")
             else:
                 df_reduced_zscores = pd.read_csv(f"data/tsne/METABRIC_tsne_zscores_perplexity{str(perplexity).split(".")[0]}_{str(perplexity).split(".")[1]}.csv")
         else:
