@@ -180,18 +180,21 @@ def register_basic_graphs_callbacks(figure_maker, filter_manager):
         data = figure_maker.data
         names = data.display_names
         num_cols = [c for c in data.clinical_numerical_attr if c != "patient_id"]
+        gene_cols = list(data.df_genes)
+        gene_set = set(gene_cols)
+        all_cols = num_cols + gene_cols
 
         selected = selected or []
-        cleaned = [c for c in selected if c in num_cols][:MAX_NUM_CORR_VARS]
+        cleaned = [c for c in selected if c in all_cols][:MAX_NUM_CORR_VARS]
         limit_reached = len(cleaned) >= MAX_NUM_CORR_VARS
 
         options = [
             {
-                "label": names.get(c, c),
+                "label": (f"Mutated {names.get(c, c).upper()} (0/1)" if c in gene_set else names.get(c, c)),
                 "value": c,
                 "disabled": limit_reached and (c not in cleaned),
             }
-            for c in num_cols
+            for c in all_cols
         ]
         return options, (cleaned if cleaned != selected else no_update)
 

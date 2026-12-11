@@ -2,6 +2,7 @@ from dash import html, dcc
 import plotly.express as px
 import plotly.graph_objects as go
 import numpy as np
+import pandas as pd
 import textwrap
 from lifelines import KaplanMeierFitter
 from utils_class.data_utils import DataUtils
@@ -143,9 +144,26 @@ class BasicGraphsFigures():
             fig.update_layout(xaxis=dict(visible=False), yaxis=dict(visible=False))
             return fig
 
-        values = df[columns].corr(method=method).to_numpy()
+        gene_set = set(self.data.df_genes)
+        # Binarisation of selected mutated genes columns
+        df_num = pd.DataFrame(
+            {
+                col: (df[col].astype(str) != "0").astype(int) if col in gene_set else df[col]
+                for col in columns
+            },
+            index=df.index,
+        )
+        values = df_num.corr(method=method).to_numpy()
+
         labels = [
-            "<br>".join(textwrap.wrap(self.data.display_names.get(col, col), width=18))
+            "<br>".join(
+                textwrap.wrap(
+                    f"Mutated {self.data.display_names.get(col, col).upper()} (0/1)"
+                    if col in gene_set
+                    else self.data.display_names.get(col, col),
+                    width=18,
+                )
+            )
             for col in columns
         ]
         text_labels = [
@@ -276,7 +294,7 @@ class BasicGraphsVisualisation():
         return html.Div(
             className="visualization-card wide-card",
             children=[
-                html.H3("Association between categorical attributes (Cramér's V)"),
+                html.H3("Association between categorical attributes and gene mutation (Cramér's V)"),
                 html.Div(
                     className="dropdown-container",
                     children=[
@@ -299,7 +317,7 @@ class BasicGraphsVisualisation():
         return html.Div(
             className="visualization-card wide-card",
             children=[
-                html.H3("Correlation between numerical clinical attributes"),
+                html.H3("Correlation between numerical clinical attributes and mutated genes (0/1)"),
                 html.Div(
                     className="parameters-stacked-normalised-bar-chart",        # Same inner working
                     children=[
