@@ -1,11 +1,13 @@
 from dash import html, dcc
 import plotly.express as px
 import plotly.graph_objects as go
+import numpy as np
 import textwrap
 from lifelines import KaplanMeierFitter
 from utils_class.data_utils import DataUtils
 from utils_class.layout_utils import LayoutUtils
 from utils_class.general_utils import GeneralUtils
+from clustering.clustering_evaluator import ClusteringEvaluator
 
 class BasicGraphsFigures():
     def __init__(self, data_utils: DataUtils, general_utils:GeneralUtils=None):
@@ -80,6 +82,50 @@ class BasicGraphsFigures():
 
         return figure
 
+    def fig_cramers_v_heatmap(self, df, columns):
+        if df.empty or not columns or len(columns) < 2:
+            figure = go.Figure()
+            error_msg = "No patients match the active filters" if df.empty else "Select at least 2 categorical attributes"
+            figure.add_annotation(text=error_msg, showarrow=False, font=dict(size=14))
+            figure.update_layout(xaxis=dict(visible=False), yaxis=dict(visible=False))
+            return figure
+
+        matrix = ClusteringEvaluator.cramers_v_matrix(df, columns)
+        values = matrix.to_numpy()
+
+        labels = [
+            "<br>".join(textwrap.wrap(self.data.display_names.get(col, col), width=18))
+            for col in columns
+        ]
+        # If a variable has a constant value after filtering => N/A
+        text_labels = [
+            ["N/A" if np.isnan(v) else f"{v:.2f}" for v in row]
+            for row in values
+        ]
+
+        figure = px.imshow(
+            values,
+            x=labels,
+            y=labels,
+            zmin=0,
+            zmax=1,     # Color according to this scale (i.e. avoid dark orange when the value is 0.1 because it's the largest value of the grid)
+            color_continuous_scale=self.general.sequential_palette,
+            aspect="equal",
+        )
+
+        figure.update_traces(
+            text=text_labels,
+            texttemplate="%{text}",
+            hovertemplate="%{y} × %{x}<br>Cramér's V: %{text}<extra></extra>",
+        )
+
+        figure.update_layout(
+            coloraxis_colorbar_title="Cramér's V",
+            xaxis=dict(side="bottom", tickangle=-25),
+            margin=dict(l=20, r=20, t=20, b=40),
+        )
+        return figure
+
 
 class BasicGraphsVisualisation():
     def __init__(self, data_utils:DataUtils, layout_utils:LayoutUtils):
@@ -95,7 +141,7 @@ class BasicGraphsVisualisation():
         return html.Div(
             className="visualization-card wide-card",
             children=[
-                html.H3(title),
+                html.H3(title, id="stacked-normalised-bar-chart-title"),
                 html.Div(
                     className='parameters-stacked-normalised-bar-chart',
                     children=[
@@ -123,7 +169,8 @@ class BasicGraphsVisualisation():
                 children=[
                     html.H3(f"Boxplot of {self.data.display_names.get(column_y, column_y)}\
                              according to {self.data.display_names.get(column_x, column_x)},\
-                                  grouped by {self.data.display_names.get(column_color, column_color)}"),
+                                  grouped by {self.data.display_names.get(column_color, column_color)}",
+                            id="boxplot-title"),
                     html.Div(
                         className='parameters-stacked-normalised-bar-chart',
                         children=[
@@ -150,7 +197,7 @@ class BasicGraphsVisualisation():
         return html.Div(
                 className="visualization-card wide-card",
                 children=[
-                    html.H3(f"Kaplan-Meier curves for survival per {group_name}"),
+                    html.H3(f"Kaplan-Meier curves for survival per {group_name}", id="kaplan-meier-title"),
                     html.Div(
                         className="parameter-kaplan-meier",
                         children=[
@@ -165,3 +212,32 @@ class BasicGraphsVisualisation():
                     ),
                 ]
             )
+
+    def layout_cramers_v_heatmap(self, default_columns=None, max_attrs=5):
+        if default_columns is None:
+            default_columns = [
+                "pam50_+_claudin-low_subtype",
+                "er_status",
+                "her2_status",
+                "integrative_cluster",
+            ]
+        default_columns = default_columns[:max_attrs]
+
+        return html.Div(
+            className="visualization-card wide-card",
+            children=[
+                html.H3("Association between categorical attributes (Cramér's V)"),
+                html.Div(
+                    className="dropdown-container",
+                    children=[
+                        self.layout.layout_dropdown("cramers-heatmap-dropdown", self.data.clinical_categorical_attr, 
+                                                    default_columns, dropdown_title=f"Categorical attributes (min 2, max {max_attrs})",
+                                                    multi=True, clearable=True),
+                    ],
+                ),
+                dcc.Graph(
+                    id="cramers-v-heatmap",
+                    figure=self.figure_maker.fig_cramers_v_heatmap(self.data.df, default_columns),
+                ),
+            ],
+        )

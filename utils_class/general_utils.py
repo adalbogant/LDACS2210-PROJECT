@@ -16,7 +16,7 @@ class GeneralUtils():
             "hierarchical" : "Hierarchical",
             "dbscan": "DBSCAN"
         }
-        # TODO : add t-SNE once implemented
+
         self.available_dr = {
             "pca": "PCA",
             "tsne": "t-SNE",

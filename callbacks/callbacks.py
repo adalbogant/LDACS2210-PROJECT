@@ -1,5 +1,7 @@
 from dash import Input, Output, State, callback, no_update
 
+MAX_CRAMER_VARS = 5     # For easy modification
+
 def available_cluster_cols(labels_left, labels_right):
     cols = []
     if labels_left and labels_left.get("categories"):
@@ -55,6 +57,7 @@ def register_basic_graphs_callbacks(figure_maker, filter_manager):
 
     @callback(
         Output("stacked-normalised-bar-chart", "figure"),
+        Output("stacked-normalised-bar-chart-title", "children"),
         Input("barchart-xaxis-dropdown", "value"),
         Input("barchart-color-dropdown", "value"),
         Input("normalized-stacked-radio", "value"),
@@ -66,12 +69,15 @@ def register_basic_graphs_callbacks(figure_maker, filter_manager):
         df = filter_manager.apply_filters(
             filters, exclude={x}, labels_left=labels_left, labels_right=labels_right
         )
+        title = f"{"Normalised percentage" if barnorm == "percent" else "Number"} of patients by {figure_maker.data.display_names.get(x, x)},\
+                     stacked by {figure_maker.data.display_names.get(color, color)}"
         if x not in df.columns or color not in df.columns:
-            return no_update
-        return figure_maker.fig_stacked_normalised_bar_chart(df, x, color, barnorm)
+            return no_update, title
+        return figure_maker.fig_stacked_normalised_bar_chart(df, x, color, barnorm), title
 
     @callback(
         Output("boxplot", "figure"),
+        Output("boxplot-title", "children"),
         Input("boxplot-xaxis-dropdown", "value"),
         Input("boxplot-yaxis-dropdown", "value"),
         Input("boxplot-color-dropdown", "value"),
@@ -83,12 +89,16 @@ def register_basic_graphs_callbacks(figure_maker, filter_manager):
         df = filter_manager.apply_filters(
             filters, labels_left=labels_left, labels_right=labels_right
         )
+        title = f"Boxplot of {figure_maker.data.display_names.get(y, y)}\
+                             according to {figure_maker.data.display_names.get(x, x)},\
+                                  grouped by {figure_maker.data.display_names.get(color, color)}"
         if x not in df.columns or color not in df.columns:
-            return no_update
-        return figure_maker.fig_boxplot_categorical(df, x, y, color)
+            return no_update, title
+        return figure_maker.fig_boxplot_categorical(df, x, y, color), title
 
     @callback(
         Output("kaplan-meier", "figure"),
+        Output("kaplan-meier-title", "children"),
         Input("kaplan-meier-group-dropdown", "value"),
         Input("active-filters", "data"),
         Input("cluster-labels-left", "data"),
@@ -99,14 +109,61 @@ def register_basic_graphs_callbacks(figure_maker, filter_manager):
         full_df = filter_manager.attach_cluster_labels(
             figure_maker.data.df_extended_npi_groups, labels_left, labels_right
         )
+        title = f"Kaplan-Meier curves for survival per {group}"
         if group not in full_df.columns:
-            return no_update
+            return no_update, title
         color_dict = figure_maker.data.group_colors(group, df=full_df)
         updated_df = filter_manager.apply_filters(
             filters, df=figure_maker.data.df_extended_npi_groups,
             labels_left=labels_left, labels_right=labels_right,
         )
-        return figure_maker.fig_kaplan_meier(updated_df, group, group_color_dict=color_dict)
+        return figure_maker.fig_kaplan_meier(updated_df, group, group_color_dict=color_dict), title
+
+    # Dropdown options for Cramer's V : include the clusters if any and block the view for more than MAX_CRAMER_VARS
+    @callback(
+        Output("cramers-heatmap-dropdown", "options"),
+        Output("cramers-heatmap-dropdown", "value"),
+        Input("cluster-labels-left", "data"),
+        Input("cluster-labels-right", "data"),
+        Input("cramers-heatmap-dropdown", "value"),
+    )
+    def update_cramers_dropdown(labels_left, labels_right, selected):
+        data = figure_maker.data
+        names = data.display_names
+        clust_cols = available_cluster_cols(labels_left, labels_right)
+        all_cols = clust_cols + list(data.clinical_categorical_attr)
+
+        selected = selected or []
+        # Troncated the list of selected columns + verify if cluster ok (with all_cols)
+        cleaned = [c for c in selected if c in all_cols][:MAX_CRAMER_VARS]
+        limit_reached = len(cleaned) >= MAX_CRAMER_VARS
+
+        options = [
+            {
+                "label": names.get(c, c),
+                "value": c,
+                "disabled": limit_reached and (c not in cleaned),       # Gray options if limit reached
+            }
+            for c in all_cols
+        ]
+
+        new_value = cleaned if cleaned != selected else no_update       # If nothing changed -> no update
+        return options, new_value
+
+    # Apply filters + reaction to clusters + reaction to dropdown to update the figure
+    @callback(
+        Output("cramers-v-heatmap", "figure"),
+        Input("cramers-heatmap-dropdown", "value"),
+        Input("active-filters", "data"),
+        Input("cluster-labels-left", "data"),
+        Input("cluster-labels-right", "data"),
+    )
+    def update_cramers_heatmap(columns, filters, labels_left, labels_right):
+        df = filter_manager.apply_filters(
+            filters, labels_left=labels_left, labels_right=labels_right
+        )
+        valid_cols = [c for c in (columns or []) if c in df.columns]
+        return figure_maker.fig_cramers_v_heatmap(df, valid_cols)
 
 
 def register_overview_callbacks(overview, filter_manager):

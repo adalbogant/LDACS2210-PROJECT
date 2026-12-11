@@ -173,6 +173,7 @@ clinical_profile = html.Div(
         basic_graphs_views.layout_stacked_normalised_bar_chart(),
         basic_graphs_views.layout_boxplot(),
         basic_graphs_views.layout_kaplan_meier(),
+        basic_graphs_views.layout_cramers_v_heatmap()
     ]
 )
 

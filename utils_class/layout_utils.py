@@ -5,7 +5,8 @@ class LayoutUtils():
     def __init__(self, data_utils:DataUtils):
         self.data = data_utils
 
-    def layout_dropdown(self, id, options_list, init_value=None, display_names=None, dropdown_title="", class_name="dropdown-container"):
+    def layout_dropdown(self, id, options_list, init_value=None, display_names=None, dropdown_title="", class_name="dropdown-container",
+                        multi=False, clearable=False):
         display_names = self.data.display_names if display_names is None else display_names
         return html.Div(
                 className=class_name,
@@ -18,7 +19,8 @@ class LayoutUtils():
                             for attr in options_list
                         ],
                         value=init_value if init_value is not None else options_list[0],
-                        clearable=False,
+                        clearable=clearable,
+                        multi=multi
                     ),
                 ]
             )

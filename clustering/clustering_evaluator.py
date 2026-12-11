@@ -3,6 +3,7 @@ from sklearn.metrics import davies_bouldin_score
 from sklearn.metrics import adjusted_rand_score
 from scipy.stats.contingency import association
 import numpy as np
+import pandas as pd
 
 class ClusteringEvaluator():
     def __init__(self, X, labels, metric="euclidean", random_state=42):
@@ -13,14 +14,28 @@ class ClusteringEvaluator():
         self.dbi = davies_bouldin_score(X, labels)  # Closer to 0 = better (cluster dense and separated)
 
 
-    # Link between the clustering and existing clinical attribute
-    def compare_to_clinical_attributes(self, column):
-        # Column corresponds to a dataframe column (e.g. data_utils.df["cohort"])
-        return adjusted_rand_score(self.labels, column) # Closer to 1  = better (partitions more similar)
+    # Link between the clustering and existing clinical attribute (or two clinical attributes)
+    @staticmethod
+    def cramers_v(col_a, col_b, method="cramer"):
+        """Compute Cramér's V between two categorical 1D series/arrays."""
+        table = pd.crosstab(pd.Series(col_a).astype(str), pd.Series(col_b).astype(str))
+        # if one variable is constante -> Cramer's V not defined
+        if table.shape[0] < 2 or table.shape[1] < 2:
+            return np.nan
+        return float(association(table.to_numpy(), method=method))
+
+    @staticmethod
+    def cramers_v_matrix(df, columns, method="cramer"):
+        """Return a symmetric k x k DataFrame of Cramér's V values for `columns`."""
+        k = len(columns)
+        mat = np.full((k, k), np.nan, dtype=float)
+        for i in range(k):
+            for j in range(i, k):  
+                # Symmetric -> from i to k
+                val = ClusteringEvaluator.cramers_v(df[columns[i]], df[columns[j]], method=method)
+                mat[i, j] = val
+                mat[j, i] = val
+        return pd.DataFrame(mat, index=columns, columns=columns)
 
     def get_cramer_coefficient(self, column, method="cramer"):
-        # Column is a column of the dataframe (e.g. data_utils.df["cohort"])
-        # mat is a matrix with two columns : the first is the dataset column, the second the labels
-        # We want the association between them
-        mat = np.column_stack(column, self.labels)
-        return association(mat, method=method)
+        return self.cramers_v(column, self.labels, method=method)
