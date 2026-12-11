@@ -90,11 +90,19 @@ class BasicGraphsFigures():
             figure.update_layout(xaxis=dict(visible=False), yaxis=dict(visible=False))
             return figure
 
-        matrix = ClusteringEvaluator.cramers_v_matrix(df, columns)
+        matrix = ClusteringEvaluator.cramers_v_matrix(df, columns, binary_columns=self.data.df_genes)
         values = matrix.to_numpy()
 
+        gene_set = set(self.data.df_genes)
         labels = [
-            "<br>".join(textwrap.wrap(self.data.display_names.get(col, col), width=18))
+            "<br>".join(
+                textwrap.wrap(
+                    f"Mutated {self.data.display_names.get(col, col).upper()}"
+                    if col in gene_set
+                    else self.data.display_names.get(col, col),
+                    width=18,
+                )
+            )
             for col in columns
         ]
         # If a variable has a constant value after filtering => N/A
@@ -121,6 +129,48 @@ class BasicGraphsFigures():
 
         figure.update_layout(
             coloraxis_colorbar_title="Cramér's V",
+            xaxis=dict(side="bottom", tickangle=-25),
+            margin=dict(l=20, r=20, t=20, b=40),
+        )
+        return figure
+
+    def fig_numerical_corr_heatmap(self, df, columns, method="spearman"):
+        # Spearman for skewed data!! (mutation count, lymph nodes examined positive)
+        if df.empty or not columns or len(columns) < 2:
+            fig = go.Figure()
+            msg = "No patients match the active filters" if df.empty else "Select at least 2 numerical attributes"
+            fig.add_annotation(text=msg, showarrow=False, font=dict(size=14))
+            fig.update_layout(xaxis=dict(visible=False), yaxis=dict(visible=False))
+            return fig
+
+        values = df[columns].corr(method=method).to_numpy()
+        labels = [
+            "<br>".join(textwrap.wrap(self.data.display_names.get(col, col), width=18))
+            for col in columns
+        ]
+        text_labels = [
+            ["N/A" if np.isnan(v) else f"{v:.2f}" for v in row]
+            for row in values
+        ]
+
+        figure = px.imshow(
+            values,
+            x=labels,
+            y=labels,
+            zmin=-1,
+            zmax=1,
+            color_continuous_scale=self.general.diverging_palette,
+            aspect="equal",
+        )
+
+        figure.update_traces(
+            text=text_labels,
+            texttemplate="%{text}",
+            hovertemplate=f"%{{y}} × %{{x}}<br>{method.capitalize()} r: %{{text}}<extra></extra>",
+        )
+
+        figure.update_layout(
+            coloraxis_colorbar_title=f"{method.capitalize()} r",
             xaxis=dict(side="bottom", tickangle=-25),
             margin=dict(l=20, r=20, t=20, b=40),
         )
@@ -238,6 +288,43 @@ class BasicGraphsVisualisation():
                 dcc.Graph(
                     id="cramers-v-heatmap",
                     figure=self.figure_maker.fig_cramers_v_heatmap(self.data.df, default_columns),
+                ),
+            ],
+        )
+
+    def layout_numerical_corr_heatmap(self, max_attrs=6):
+        num_cols = [c for c in self.data.clinical_numerical_attr if c != "patient_id"]
+        default_cols = num_cols[:max_attrs]
+
+        return html.Div(
+            className="visualization-card wide-card",
+            children=[
+                html.H3("Correlation between numerical clinical attributes"),
+                html.Div(
+                    className="parameters-stacked-normalised-bar-chart",        # Same inner working
+                    children=[
+                        html.Div(
+                            className="dropdown-container",
+                            style={"flex": "1"},
+                            children=[
+                                self.layout.layout_dropdown("num-corr-dropdown", num_cols, default_cols,
+                                                            dropdown_title=f"Numerical attributes (min 2, max {max_attrs})",
+                                                            multi=True, clearable=True),
+                            ],
+                        ),
+                        self.layout.layout_radio(
+                            id="num-corr-method-radio",
+                            options=["spearman", "pearson"],
+                            display_names={"spearman": "Spearman", "pearson": "Pearson"},
+                            init_value="spearman",
+                            inline=True,
+                            radio_title="Method",
+                        ),
+                    ],
+                ),
+                dcc.Graph(
+                    id="numerical-corr-heatmap",
+                    figure=self.figure_maker.fig_numerical_corr_heatmap(self.data.df, default_cols),
                 ),
             ],
         )

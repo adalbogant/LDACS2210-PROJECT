@@ -1,6 +1,7 @@
 from dash import Input, Output, State, callback, no_update
 
 MAX_CRAMER_VARS = 5     # For easy modification
+MAX_NUM_CORR_VARS = 6
 
 def available_cluster_cols(labels_left, labels_right):
     cols = []
@@ -131,8 +132,9 @@ def register_basic_graphs_callbacks(figure_maker, filter_manager):
         data = figure_maker.data
         names = data.display_names
         clust_cols = available_cluster_cols(labels_left, labels_right)
-        all_cols = clust_cols + list(data.clinical_categorical_attr)
-
+        gene_cols = list(data.df_genes)
+        gene_set = set(gene_cols)
+        all_cols = clust_cols + list(data.clinical_categorical_attr) + gene_cols
         selected = selected or []
         # Troncated the list of selected columns + verify if cluster ok (with all_cols)
         cleaned = [c for c in selected if c in all_cols][:MAX_CRAMER_VARS]
@@ -140,9 +142,13 @@ def register_basic_graphs_callbacks(figure_maker, filter_manager):
 
         options = [
             {
-                "label": names.get(c, c),
+                "label": (
+                    f"Mutated {names.get(c, c).upper()}"
+                    if c in gene_set
+                    else names.get(c, c)
+                ),
                 "value": c,
-                "disabled": limit_reached and (c not in cleaned),       # Gray options if limit reached
+                "disabled": limit_reached and (c not in cleaned),
             }
             for c in all_cols
         ]
@@ -164,6 +170,45 @@ def register_basic_graphs_callbacks(figure_maker, filter_manager):
         )
         valid_cols = [c for c in (columns or []) if c in df.columns]
         return figure_maker.fig_cramers_v_heatmap(df, valid_cols)
+
+    @callback(
+        Output("num-corr-dropdown", "options"),
+        Output("num-corr-dropdown", "value"),
+        Input("num-corr-dropdown", "value"),
+    )
+    def update_num_corr_dropdown(selected):
+        data = figure_maker.data
+        names = data.display_names
+        num_cols = [c for c in data.clinical_numerical_attr if c != "patient_id"]
+
+        selected = selected or []
+        cleaned = [c for c in selected if c in num_cols][:MAX_NUM_CORR_VARS]
+        limit_reached = len(cleaned) >= MAX_NUM_CORR_VARS
+
+        options = [
+            {
+                "label": names.get(c, c),
+                "value": c,
+                "disabled": limit_reached and (c not in cleaned),
+            }
+            for c in num_cols
+        ]
+        return options, (cleaned if cleaned != selected else no_update)
+
+    @callback(
+        Output("numerical-corr-heatmap", "figure"),
+        Input("num-corr-dropdown", "value"),
+        Input("num-corr-method-radio", "value"),
+        Input("active-filters", "data"),
+        Input("cluster-labels-left", "data"),
+        Input("cluster-labels-right", "data"),
+    )
+    def update_num_corr_heatmap(columns, method, filters, labels_left, labels_right):
+        df = filter_manager.apply_filters(
+            filters, labels_left=labels_left, labels_right=labels_right
+        )
+        valid_cols = [c for c in (columns or []) if c in df.columns]
+        return figure_maker.fig_numerical_corr_heatmap(df, valid_cols, method=method)
 
 
 def register_overview_callbacks(overview, filter_manager):

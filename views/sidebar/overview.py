@@ -23,7 +23,7 @@ class VariableOverviewFigures():
             df,
             x=column_name,
             nbins=30,       # TODO : change that later
-            labels={column_name: column_name},  # TODO :display names here ?
+            labels={column_name: column_name},
             color_discrete_sequence=self.general.categorical_palette,
         )
         xaxis_title = self.data.display_names[column_name] + " z-scores" if type_attribute == "mRNA z-scores" else self.data.display_names[column_name]
@@ -57,7 +57,7 @@ class VariableOverviewFigures():
                 "y": self.data.display_names.get(column_name, column_name),
             },
             text_auto=".1%",        # Display proportions on the bars
-            color_discrete_sequence=self.general.categorical_palette,      # Color added for redundancy ; TODO : needed?
+            color_discrete_sequence=self.general.categorical_palette
         )
 
         # Update the yaxis to have line break when column names are too long
@@ -117,7 +117,6 @@ class VariableOverviewFigures():
         stats_dict["# Categories"] = len(column_vals.unique())
         stats_dict["Mode"] = ", ".join([str(mode_name) for mode_name in column_vals.mode().tolist()])
         stats_dict["Mode frequency"] = round((column_vals == column_vals.mode()[0]).sum() / stats_dict["# Observations"], 2)
-        # TODO : number of missing values ?
 
         return stats_dict
 
