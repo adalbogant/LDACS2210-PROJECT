@@ -131,7 +131,5 @@ class DataUtils():
         if column == "npi_group":
             palette = self.general.diverging_palette
         else:
-            # TODO : faire un vrai tri selon les colonnes
             palette = self.general.categorical_palette
-        # TODO : differentiate between qualitative, sequential & diverging
         return {c: palette[i % len(palette)] for i, c in enumerate(categories)}

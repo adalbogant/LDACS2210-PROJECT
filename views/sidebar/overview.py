@@ -22,7 +22,7 @@ class VariableOverviewFigures():
         fig = px.histogram(
             df,
             x=column_name,
-            nbins=30,       # TODO : change that later
+            nbins=30,
             labels={column_name: column_name},
             color_discrete_sequence=self.general.categorical_palette,
         )
@@ -132,7 +132,6 @@ class VariableOverviewVisualisation():
         self.default_column_name = "age_at_diagnosis"
 
     def layout_variable_selection(self, class_name="dropdown-sidebar-container"):
-        # TODO : maybe add support for the genes (idk what to visualise tho / how to visualise the possible mutation for a gene)
         return html.Div(
             className=class_name,
             children=[

@@ -14,8 +14,9 @@ class DREvaluator:
 
     @staticmethod
     def _pairwise_ranks(X):
+        # Rank 0 = closest point -> Rank N-1 : farthest point
         D = cdist(X, X, metric="euclidean")
-        # TODO : what : Forcer la diagonale à -1 garantit que chaque point est strictement son propre rang 0
+        # Guarantee that a point is its own rank 0 (even if two point have same coordonates so 0 distance)
         np.fill_diagonal(D, -1.0)
         return np.argsort(np.argsort(D, axis=1), axis=1)
 
@@ -45,17 +46,9 @@ class DREvaluator:
         r_nx = ((N - 1) * q_nx - K) / (N - 1 - K)
         auc = float(np.sum(r_nx / K) / np.sum(1.0 / K))
 
-        # TODO : what ? Sous-échantillonnage log pour l'affichage Plotly (exact pour K <= 50, puis espacé en log)
-        # Compute AUC with all K (from 1 to N-2)
-        idx_small = np.arange(0, min(50, len(K)))
-        idx_large = np.unique(
-            np.geomspace(50, len(K) - 1, num=150).astype(int)
-        ) if len(K) > 50 else np.array([], dtype=int)
-        plot_idx = np.concatenate([idx_small, idx_large])
-
         result = {
-            "K": K[plot_idx],
-            "r_nx": r_nx[plot_idx],
+            "K": K,
+            "r_nx": r_nx,
             "auc": auc,
         }
         if cache_key is not None:

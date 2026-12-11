@@ -155,7 +155,6 @@ class ClusteringVisualisation():
         self.figure_maker = ClusteringFigures(data_utils)
 
     def layout_controls_zscores(self, side="left", coloring_labels=None, display_names=None):
-        # TODO : add "help" strings ?
         coloring_labels = self.data.clinical_categorical_attr if coloring_labels is None else coloring_labels
         display_names = self.data.display_names if display_names is None else display_names
 
