@@ -1,5 +1,7 @@
-
-/* GENERAL */
+/* Mostly AI generated */
+/* ==================================================
+   GENERAL & DASHBOARD SHELL
+   ================================================== */
 
 * {
     box-sizing: border-box;
@@ -18,8 +20,18 @@ body {
     overflow: hidden;
 }
 
+.dashboard-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
 
-/* HEADER */
+
+/* ==================================================
+   HEADER & ACTIVE FILTERS
+   ================================================== */
 
 .header {
     min-height: 65px;
@@ -35,6 +47,14 @@ body {
     font-size: 22px;
     white-space: nowrap;
     margin: 0;
+}
+
+.active-filters-banner {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    min-width: 0;
 }
 
 #active-filters-badges {
@@ -64,14 +84,10 @@ body {
     cursor: pointer;
     border-radius: 50%;
 }
-.filter-badge-close:hover { background: #2C6E91; color: white; }
 
-.active-filters-banner {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    min-width: 0;
+.filter-badge-close:hover {
+    background: #2C6E91;
+    color: white;
 }
 
 .empty-filters {
@@ -86,7 +102,10 @@ body {
     cursor: pointer;
 }
 
-/* TABS */
+
+/* ==================================================
+   TABS (SHARED: MAIN & SIDEBAR)
+   ================================================== */
 
 /* Global container */
 .tabs-container {
@@ -129,28 +148,10 @@ body {
     min-height: 0;
 }
 
-/* SIDEBAR TABS */
 
-.sidebar .tabs-container {
-    height: 100%;
-}
-
-.sidebar .tabs-content {
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-}
-
-.sidebar-panel {
-    flex: 1 1 0;
-    min-height: 0;
-    overflow-y: auto;
-    overflow-x: hidden;
-}
-
-/* MAIN TABS */
-
-/* MAIN CONTENT */
+/* ==================================================
+   MAIN CONTENT & TAB LAYOUTS
+   ================================================== */
 
 .main-content {
     flex: 1;
@@ -173,8 +174,7 @@ body {
     overflow-x: hidden;
 }
 
-/* CLINICAL PROFILE LAYOUT */
-
+/* Clinical profile tab */
 .clinical-layout {
     display: grid;
     grid-template-columns: minmax(350px, 35%) minmax(0, 1fr);
@@ -192,8 +192,7 @@ body {
     overflow-x: hidden;
 }
 
-/* Z-SCORES LAYOUT */
-
+/* mRNA z-scores tab */
 .zscores-content {
     width: 100%;
     min-width: 0;
@@ -203,18 +202,9 @@ body {
 }
 
 
-/* DASHBOARD BODY */
-
-.dashboard-body {
-    flex: 1;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-}
-
-
-/* SIDEBAR */
+/* ==================================================
+   SIDEBAR
+   ================================================== */
 
 .sidebar {
     min-width: 0;
@@ -226,28 +216,11 @@ body {
     overflow: hidden;
 }
 
-/* Global container for tabs : name bar + contents */
-.sidebar-tabs {
-    display: flex !important;
-    flex-direction: column !important;
-    flex: 1;
-    min-height: 0;
+.sidebar .tabs-container {
     height: 100%;
-    width: 100%;
 }
 
-/* Name bar for the tabs */
-.sidebar-tab-bar {
-    flex: 0 0 auto;
-    display: flex;
-    width: 100%;
-    border-bottom: 1px solid #ccc;
-}
-
-/* Content zone (take available space) */
-.sidebar-tab-content {
-    flex: 1 1 0;
-    min-height: 0;
+.sidebar .tabs-content {
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -261,28 +234,7 @@ body {
     overflow-x: hidden;
 }
 
-.sidebar-tab {
-    flex: 1;
-    text-align: center;
-    padding: 12px 5px;
-    font-size: 13px;
-    border: none !important;
-    background-color: transparent !important;
-    color: #777;
-}
-
-.sidebar-tab-selected {
-    color: #2C6E91 !important;
-    font-weight: 600;
-    border-bottom: 2px solid #2C6E91 !important;
-}
-
-.variable-overview h3,
-.gene-selector h3 {
-    margin-top: 0 0 5px 0;
-    font-size: 17px;
-}
-
+/* Variable overview */
 .variable-overview {
     padding: 15px;
     border-bottom: 1px solid #ccc;
@@ -291,18 +243,10 @@ body {
     gap: 15px;
 }
 
-.overview-content {
-    width: 100%;
-    min-width: 0;
-    display: grid;
-    gap: 10px;
-}
-
-
-.dropdown-main-window-container {
-    width: 200px;
-    flex: 0 1 200px;
-    min-width: 0;
+.variable-overview h3,
+.gene-selector h3 {
+    margin: 0 0 5px 0;
+    font-size: 17px;
 }
 
 .dropdown-sidebar-container {
@@ -310,6 +254,13 @@ body {
     grid-template-columns: 1fr 1fr;
     gap: 8px;
     margin-bottom: 12px;
+}
+
+.overview-content {
+    width: 100%;
+    min-width: 0;
+    display: grid;
+    gap: 10px;
 }
 
 .histogram-container {
@@ -334,6 +285,7 @@ body {
     width: 100% !important;
 }
 
+/* Statistics table (shared between variable overview & clustering metrics) */
 .stats-container {
     display: flex;
     flex-direction: column;
@@ -360,8 +312,7 @@ body {
     color: #000000;
 }
 
-/* GENE SELECTOR */
-
+/* Gene selector */
 .gene-selector {
     --gene-grid: 16px minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1.1fr) minmax(0, 0.8fr);
     --gene-gap: 8px;
@@ -391,7 +342,6 @@ body {
     overflow-y: scroll;
     scrollbar-color: transparent transparent;
 }
-
 
 .gene-table-header span {
     white-space: nowrap;
@@ -438,16 +388,10 @@ body {
     font-weight: 500;
 }
 
-/* BASIC GRAPHS */
-.parameters-stacked-normalised-bar-chart {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 10px;
-}
 
-
-/* MAIN CONTENT */
+/* ==================================================
+   VISUALIZATION GRID & CARDS
+   ================================================== */
 
 .visualization-grid {
     display: grid;
@@ -468,7 +412,6 @@ body {
 .visualization-card h3 {
     font-size: 16px;
     margin-top: 0;
-    border-radius: 2;
 }
 
 .wide-card {
@@ -476,6 +419,7 @@ body {
     min-height: 300px;
 }
 
+/* Side-by-side paired cards (e.g. mRNA z-scores scatter plots) */
 .visualization-pair {
     grid-column: 1 / -1;
     display: grid;
@@ -491,33 +435,56 @@ body {
     flex-direction: column;
 }
 
-/* The figure is pushed to the bottom (so that when controls are different, the figures are still aligned */
+/* The figure is pushed to the bottom so that when controls differ, the figures stay aligned */
 .visualization-pair .visualization-card > :last-child {
     margin-top: auto;
 }
 
-/* CLUSTERING CONTROLS */
-.clustering-selection-row {
-    display: flex;
-    align-items: flex-end;
-    gap: 12px;
-    flex-wrap: wrap;
+/* Cross-clustering ARI banner */
+.ari-banner {
+    grid-column: 1 / -1;
+    background-color: #FFFFFF;
+    color: #0072B2;
+    border: 1px solid #c5dce8;
+    border-radius: 5px;
+    padding: 10px 15px;
+    font-size: 13px;
+    font-weight: 600;
 }
 
-/* For alignment when the dropdown has the title */
-.clustering-selection-row .dropdown-container {
-    margin-bottom: 0;
+
+/* ==================================================
+   SHARED CONTROLS (LAYOUT UTILS & BASIC GRAPHS)
+   ================================================== */
+
+.control-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 3px;
+    line-height: 1.2;
+}
+
+.slider-container,
+.input-container,
+.dropdown-container {
+    margin-bottom: 2px;
+}
+
+.slider-container {
+    min-width: 160px;
+}
+
+.dropdown-main-window-container {
+    width: 200px;
+    flex: 0 1 200px;
+    min-width: 0;
 }
 
 .checkbox-container {
     display: flex;
     align-items: center;
     white-space: nowrap;
-}
-
-.clustering-method-container {
-    display: flex;
-    align-items: center;
 }
 
 .radio-container {
@@ -531,8 +498,29 @@ body {
     white-space: nowrap;
 }
 
-.dimensionality-reduction-controls {
-    margin-top: 5px;
+/* Horizontal control bar for basic graphs */
+.parameters-stacked-normalised-bar-chart {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+}
+
+
+/* ==================================================
+   CLUSTERING & DR CONTROLS
+   ================================================== */
+
+.clustering-selection-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+/* For alignment when the dropdown has a title */
+.clustering-selection-row .dropdown-container {
+    margin-bottom: 0;
 }
 
 .clustering-method-container {
@@ -569,38 +557,15 @@ body {
     min-width: 120px;
 }
 
-.slider-container,
-.input-container,
-.dropdown-container {
-    margin-bottom: 2px;
-}
-
-.slider-container {
-    min-width: 160px;
+.dimensionality-reduction-controls {
+    margin-top: 5px;
 }
 
 
-.control-label {
-    display: block;
-    font-size: 13px;
-    font-weight: 600;
-    margin-bottom: 3px;
-    line-height: 1.2;
-}
+/* ==================================================
+   RESPONSIVE
+   ================================================== */
 
-.ari-banner {
-    grid-column: 1 / -1;
-    background-color: #FFFFFF;
-    color: #0072B2;
-    border: 1px solid #c5dce8;
-    border-radius: 5px;
-    padding: 10px 15px;
-    font-size: 13px;
-    font-weight: 600;
-}
-
-
-/* RESPONSIVE */
 @media (max-width: 900px) {
     .clinical-layout {
         grid-template-columns: 1fr;

@@ -15,7 +15,19 @@ class BasicGraphsFigures():
         self.data = data_utils
         self.general = GeneralUtils() if general_utils is None else general_utils
 
+    def _empty_figure(self, message):
+        figure = go.Figure()
+        figure.add_annotation(text=message, xref="paper", yref="paper", x=0.5, y=0.5, xanchor="center", yanchor="middle", showarrow=False, font=dict(size=14),)
+        figure.update_layout(
+            xaxis=dict(visible=False, scaleanchor=None),
+            yaxis=dict(visible=False, autorange=True),
+            plot_bgcolor="white",
+        )
+        return figure
+
     def fig_stacked_normalised_bar_chart(self, df, column_x, column_color, barnorm, bargap=0.1):
+        if df.empty or column_x not in df.columns or column_color not in df.columns:
+            return self._empty_figure("No patients match the active filters")
         # barnorm : percent for normalised ; "" for real proportions
         label_legend = self.data.display_names.get(column_color, column_color)
         label_legend = "<br>".join(textwrap.wrap(label_legend, width=30))
@@ -37,6 +49,8 @@ class BasicGraphsFigures():
         return figure
 
     def fig_boxplot_categorical(self, df, column_x, column_y, column_color=None):
+        if df.empty or column_x not in df.columns or column_y not in df.columns or column_color not in df.columns:
+            return self._empty_figure("No patients match the active filters")
         label_legend = self.data.display_names.get(column_color, column_color)
         label_legend = "<br>".join(textwrap.wrap(label_legend, width=30))
         figure = px.box(df, x=column_x, y=column_y, color=column_color, color_discrete_sequence=self.general.categorical_palette,
@@ -49,6 +63,8 @@ class BasicGraphsFigures():
         return figure
 
     def fig_kaplan_meier(self, df, column_color="npi_group", group_color_dict=None):
+        if df.empty or column_color not in df.columns:
+            return self._empty_figure("No patients match the active filters")
         if (group_color_dict is None):
             group_color_dict = self.data.group_colors(column_color, df=df)
         figure = go.Figure()
@@ -85,11 +101,8 @@ class BasicGraphsFigures():
 
     def fig_cramers_v_heatmap(self, df, columns):
         if df.empty or not columns or len(columns) < 2:
-            figure = go.Figure()
             error_msg = "No patients match the active filters" if df.empty else "Select at least 2 categorical attributes"
-            figure.add_annotation(text=error_msg, showarrow=False, font=dict(size=14))
-            figure.update_layout(xaxis=dict(visible=False), yaxis=dict(visible=False))
-            return figure
+            return self._empty_figure(error_msg)
 
         matrix = ClusteringEvaluator.cramers_v_matrix(df, columns, binary_columns=self.data.df_genes)
         values = matrix.to_numpy()
@@ -138,11 +151,8 @@ class BasicGraphsFigures():
     def fig_numerical_corr_heatmap(self, df, columns, method="spearman"):
         # Spearman for skewed data!! (mutation count, lymph nodes examined positive)
         if df.empty or not columns or len(columns) < 2:
-            fig = go.Figure()
-            msg = "No patients match the active filters" if df.empty else "Select at least 2 numerical attributes"
-            fig.add_annotation(text=msg, showarrow=False, font=dict(size=14))
-            fig.update_layout(xaxis=dict(visible=False), yaxis=dict(visible=False))
-            return fig
+            error_msg = "No patients match the active filters" if df.empty else "Select at least 2 numerical attributes"
+            return self._empty_figure(error_msg)
 
         gene_set = set(self.data.df_genes)
         # Binarisation of selected mutated genes columns

@@ -154,22 +154,6 @@ sidebar = html.Aside(
 clinical_profile = html.Div(
     className="visualization-grid",
     children=[
-        html.Div(
-            className="visualization-card",
-            children=[
-                html.H3("Age distribution"),
-                html.Div(id="age-graph", className="graph-placeholder")
-            ]
-        ),
-
-        html.Div(
-            className="visualization-card",
-            children=[
-                html.H3("PAM50 subtypes"),
-                html.Div(id="pam50-graph", className="graph-placeholder")
-            ]
-        ),
-
         basic_graphs_views.layout_stacked_normalised_bar_chart(),
         basic_graphs_views.layout_boxplot(),
         basic_graphs_views.layout_kaplan_meier(),
