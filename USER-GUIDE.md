@@ -20,7 +20,7 @@ The y-axis of the box plot is customizable with a numerical clinical attribute, 
 #### Kaplan-Meier curves
 Kaplan-Meier curves represent the evolution of the probability of survival over time, showed on the x-axis. The curves for different groups can be represented. The most natural group to represent is the NPI, as it should represent the survival, but it can be set to another categorical clinical attribute with the dropdown selector.
 #### Cramér's V
-The Cramér's V represents the association between different categorical clinical attributes and the presence of a mutation on a gene; the one displayed can be changed with the dropdown selector, with an upper bound of 5 at a time.
+The Cramér's V represents the association between different categorical clinical attributes and the presence of a mutation on a gene; the ones displayed can be changed with the dropdown selector, with an upper bound of 5 at a time (for clean visualisation purposes).
 Cramér's V shows the association, but not the correlation (as it is undefined for categorical variables); it is unidirectional.
 #### Correlation heatmap
 The correlation between numerical clinical attributes and presence of mutation of a gene can be shown in the form of a heatmap. The maximum number of simultaneous displayed variables is 6, as it is the number of numerical clinical attributes. The method of computation of the correlation can be switched from Spearman to Pearson (the former handles outliers and skewness better than the latter).
