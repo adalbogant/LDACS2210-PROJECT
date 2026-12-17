@@ -8,7 +8,7 @@ class GeneralUtils():
                                         "#CC79A7", "#000000", "#999999", # Okabe - Ito : color-blind friendly color-palette (https://vizcept.com/blog/okabe-ito-palette-guide)
                                         "#332288", "#004D40"]      # Extension (two colors) because one category has 11 possible values ; checked with https://davidmathlogic.com/colorblind/#%23000000-%23E69F00-%2356B4E9-%23009E73-%23F0E442-%230072B2-%23D55E00-%23CC79A7-%23999999-%23332288-%23004D40
         self.sequential_palette = px.colors.sequential.Oranges
-        self.diverging_palette = ["#4A7BB7","#98CAE1", "#EAECCC","#FEDA88","#F67E4B","#A50026",]     # orange - blue for color-blindness
+        self.diverging_palette = ["#394B9A","#6EA6CD", "#C0E4EF","#FEDA88","#F67E4B","#A50026",]     # orange - blue for color-blindness
 
         # Name in the code : display name
         self.available_clusterings = {

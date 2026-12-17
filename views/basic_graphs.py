@@ -228,7 +228,7 @@ class BasicGraphsVisualisation():
                                                     dropdown_title="X-axis variable"),
                         self.layout.layout_dropdown("barchart-color-dropdown", self.data.clinical_categorical_attr, init_value=column_color, 
                                                     class_name="dropdown-main-window-container",
-                                                    dropdown_title="Y-axis variable"),
+                                                    dropdown_title="Coloring variable"),
                         self.layout.layout_radio("normalized-stacked-radio", barnorm_normalised_stacked.keys(), 
                                                  display_names=barnorm_normalised_stacked, init_value=barnorm, 
                                                  inline=True, radio_title="Absolute count or proportions wrt category")

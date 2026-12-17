@@ -57,7 +57,7 @@ class DataUtils():
             "death_from_cancer"
         ]
         self.clinical_numerical_attr = [
-            "patient_id",   # TODO : maybe remove, it is not relevant
+            "patient_id",
             "age_at_diagnosis",
             "lymph_nodes_examined_positive",
             "mutation_count",

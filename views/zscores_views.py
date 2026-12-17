@@ -136,11 +136,38 @@ class ClusteringFigures():
             annotation_position="bottom right",
         )
 
+        # Generate [1, 2, 5, 10, 20, 50, ...] up to max(K) for correct log axes labels
+        max_k = int(max(rnx_left["K"][-1], rnx_right["K"][-1]))
+        tickvals = []
+        decade = 1
+        while decade <= max_k:
+            for mult in (1, 2, 5):
+                val = mult * decade
+                if val <= max_k:
+                    tickvals.append(val)
+            decade *= 10
+
         figure.update_layout(
-            xaxis_title="Neighborhood size K (log scale)",
-            yaxis_title="R_NX(K)",
-            xaxis_type="log",
-            yaxis=dict(range=[-0.05, 1.02]),
+            xaxis=dict(
+                title="Neighborhood size K (log scale)",
+                type="log",
+                tickmode="array",
+                tickvals=tickvals,
+                ticktext=[str(v) for v in tickvals],
+                ticks="outside",
+                ticklen=8,
+                # Display smaller ticks for intermediary values (3, 4, 6, 7, 8, 9, ...)
+                minor=dict(
+                    dtick="D1",
+                    ticklen=4,
+                    ticks="outside",
+                    showgrid=True,
+                ),
+            ),
+            yaxis=dict(
+                title="R_NX(K)",
+                range=[-0.05, 1.02],
+            ),
             legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
             margin=dict(l=50, r=20, t=40, b=45),
             height=320,

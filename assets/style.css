@@ -591,3 +591,91 @@ body {
         grid-column: span 1;
     }
 }
+
+/* ==================================================
+   INFO MODAL (USER GUIDE POP-UP)
+   ================================================== */
+
+.info-button:hover {
+    color: #2C6E91;
+}
+
+.info-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.info-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.45);
+    z-index: 1;
+}
+
+.info-modal-dialog {
+    position: relative;
+    z-index: 2;
+    background-color: white;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    width: 90%;
+    max-width: 720px;
+    max-height: 82vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.info-modal-header {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.info-modal-header h3 {
+    margin: 0;
+    font-size: 18px;
+    color: #2C6E91;
+}
+
+.info-modal-close {
+    border: none;
+    background: transparent;
+    font-size: 24px;
+    line-height: 1;
+    color: #666;
+    cursor: pointer;
+    padding: 2px 8px;
+    border-radius: 4px;
+}
+
+.info-modal-close:hover {
+    background-color: #e3eef4;
+    color: #2C6E91;
+}
+
+.info-modal-body {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 16px 22px;
+    font-size: 14px;
+    line-height: 1.55;
+    color: #333;
+}
+
+.info-modal-body h4 {
+    margin: 14px 0 6px 0;
+    color: #2C6E91;
+}
+
+.info-modal-body h4:first-child {
+    margin-top: 0;
+}
