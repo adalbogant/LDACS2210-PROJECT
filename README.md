@@ -14,5 +14,7 @@ To install the required packages, please run `pip install -r requirements.txt`
 
 If you want to precompute a few files for quicker computation later on, you can run the python file `load_data.py` located in the `preprocessing` folder. This will compute the dataset with imputed values as well as compute the PCA on mRNA z-scores and the t-SNE reduction for those as well with perplexity 5.0, 10.0, 20.0, 30.0, 40.0 and 50.0. This is not mandatory (it would be done automatically otherwise), but it speeds up the computation, especially for t-SNE.
 
+To launch the app once the requirements are installed and the dataset is inserted in the files, run `python app.py`.
+
 ## User guide
-A user guide is available directly in the app, by clicking on the `i` button in the top right corner.
+A user guide is available directly in the app, by clicking on the `ⓘ` button in the top right corner.
