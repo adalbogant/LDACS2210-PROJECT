@@ -5,6 +5,7 @@ from views.sidebar.overview import VariableOverviewVisualisation
 from views.sidebar.mutation_tables import MutationTableVisualisation
 from views.basic_graphs import BasicGraphsVisualisation
 from views.zscores_views import ClusteringVisualisation
+from views.info_modal import layout_info_modal
 import callbacks.callbacks as cb
 import callbacks.filtering as flt
 import callbacks.clustering_callbacks as clust_cb
@@ -42,6 +43,7 @@ clustering_workflow = ClusteringWorkflow(data_and_utils, pca_reduction)
 # Callbacks
 cb.register_basic_graphs_callbacks(basic_graphs_views.figure_maker, filter_manager)
 cb.register_overview_callbacks(variable_overview_views, filter_manager)
+cb.register_info_modal_callbacks()
 clust_cb.register_clustering_callbacks(clustering_workflow, zscores_views, filter_manager)
 
 # Filters
@@ -183,6 +185,7 @@ app.layout = html.Div(
         cluster_labels_left_store,
         cluster_labels_right_store,
         header,
+        layout_info_modal(),
 
         html.Div(
             className="dashboard-body",

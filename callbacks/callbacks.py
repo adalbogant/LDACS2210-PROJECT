@@ -1,4 +1,4 @@
-from dash import Input, Output, State, callback, no_update
+from dash import Input, Output, State, callback, no_update, ctx
 
 MAX_CRAMER_VARS = 5     # For easy modification
 MAX_NUM_CORR_VARS = 6
@@ -255,3 +255,16 @@ def register_overview_callbacks(overview, filter_manager):
         )
         stats = overview.figure_maker.get_stats(df_stats, attribute, variable)
         return fig, overview.layout_stats_table(stats)
+    
+def register_info_modal_callbacks():
+    @callback(
+        Output("info-modal", "style"),
+        Input("info-button", "n_clicks"),
+        Input("info-modal-close", "n_clicks"),
+        Input("info-modal-backdrop", "n_clicks"),
+        prevent_initial_call=True,
+    )
+    def toggle_info_modal(open_clicks, close_clicks, backdrop_clicks):
+        if ctx.triggered_id == "info-button":
+            return {"display": "flex"}
+        return {"display": "none"}
