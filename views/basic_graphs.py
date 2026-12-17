@@ -37,11 +37,14 @@ class BasicGraphsFigures():
 
         yaxis_title = "Percentage" if barnorm == "percent" else "Number of patients"
 
+        figure.for_each_trace(lambda t: t.update(uid=str(t.name)))
+
         figure.update_layout(
             barnorm=barnorm,
             bargap=bargap,
             xaxis_title=self.data.display_names.get(column_x, column_x),
-            yaxis_title=yaxis_title
+            yaxis_title=yaxis_title,
+            legend=dict(uirevision=column_color)
         )
         if barnorm == "percent":
             figure.update_yaxes(ticksuffix="%")
@@ -211,9 +214,9 @@ class BasicGraphsVisualisation():
         self.layout = layout_utils
         self.figure_maker = BasicGraphsFigures(data_utils)
 
-    def layout_stacked_normalised_bar_chart(self, column_x="cohort", column_color="pam50_+_claudin-low_subtype", barnorm="percent", bargap=0.1):
+    def layout_stacked_normalised_bar_chart(self, column_x="cohort", column_color="pam50_+_claudin-low_subtype", barnorm="", bargap=0.1):
         # The radio name : type of barnorm
-        barnorm_normalised_stacked = {"percent": "Normalised", "": "Absolute"}
+        barnorm_normalised_stacked = {"": "Absolute", "percent": "Normalised"}
         title = f"{"Normalised percentage" if barnorm == "percent" else "Number"} of patients by {self.data.display_names.get(column_x, column_x)},\
                      stacked by {self.data.display_names.get(column_color, column_color)}"
         return html.Div(
