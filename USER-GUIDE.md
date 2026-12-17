@@ -56,7 +56,7 @@ The second way to add filters is to remove values from the legend in the mRNA z-
 
 The last way is to select points in the scatter plot (with the lasso or box tool).
 
-The active filter are displayed in the title banner.
+The active filters are displayed in the title banner.
 
 To remove a filter, click on the cross next to the filter description in the title banner.
 
