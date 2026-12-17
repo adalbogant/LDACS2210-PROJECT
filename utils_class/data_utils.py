@@ -3,8 +3,6 @@ from preprocessing.impute_missing_data import write_imputed_data
 from utils_class.general_utils import GeneralUtils
 
 class DataUtils():
-    # The inheritance is to ensure coherence with what was done before, as some attributes were in this class before
-    # Ideally, every dependencies should be modified
     def __init__(self, FILEPATH="data/METABRIC.csv", FILEPATH_IMPUTED="data/METABRIC_imputed.csv", general_utils:GeneralUtils=None):
         self.general = GeneralUtils() if general_utils is None else general_utils
         # df : imputed dataset (complete)
@@ -57,13 +55,13 @@ class DataUtils():
             "death_from_cancer"
         ]
         self.clinical_numerical_attr = [
-            "patient_id",
             "age_at_diagnosis",
             "lymph_nodes_examined_positive",
             "mutation_count",
             "nottingham_prognostic_index",
             "overall_survival_months",
             "tumor_size",
+            "patient_id"
         ]
 
         self.df_extended_npi_groups = self.df.copy()
