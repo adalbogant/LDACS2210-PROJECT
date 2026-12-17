@@ -244,7 +244,7 @@ class BasicGraphsVisualisation():
             ]
         )
 
-    def layout_boxplot(self, column_x="cohort", column_y="age_at_diagnosis", column_color="type_of_breast_surgery"):
+    def layout_boxplot(self, column_x="type_of_breast_surgery", column_y="age_at_diagnosis", column_color="cancer_type_detailed"):
         return html.Div(
                 className="visualization-card wide-card",
                 children=[
@@ -255,11 +255,14 @@ class BasicGraphsVisualisation():
                     html.Div(
                         className='parameters-stacked-normalised-bar-chart',
                         children=[
-                            self.layout.layout_dropdown("boxplot-xaxis-dropdown", self.data.clinical_categorical_attr, 
+                            self.layout.layout_dropdown("boxplot-xaxis-dropdown", self.data.clinical_categorical_attr,
+                                                        init_value=column_x, 
                                                         class_name="dropdown-main-window-container", dropdown_title="X-axis variable"),
                             self.layout.layout_dropdown("boxplot-yaxis-dropdown", self.data.clinical_numerical_attr, 
+                                                        init_value=column_y,
                                                         class_name="dropdown-main-window-container", dropdown_title="Y-axis variable"),
                             self.layout.layout_dropdown("boxplot-color-dropdown", self.data.clinical_categorical_attr,
+                                                        init_value=column_color,
                                                          class_name="dropdown-main-window-container", dropdown_title="Coloring variable"),
                         ],
                     ),
