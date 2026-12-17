@@ -154,10 +154,30 @@ def register_filter_callbacks(data):
             "scatterplot-clustering-right.selectedData",
         ):
             points = value.get("points", []) if isinstance(value, dict) else []
-            selected_ids = [int(p["customdata"][0]) for p in points if "customdata" in p]
+            is_left = prop.startswith("scatterplot-clustering-left")
+            fig = fig_left if is_left else fig_right
+            traces = (fig or {}).get("data", [])
+            trace_ids = [extract_patient_ids_from_trace(t) for t in traces]
+
+            selected_ids = []
+            for p in points:
+                if "customdata" in p and p["customdata"] is not None:
+                    cd = p["customdata"]
+                    selected_ids.append(int(cd[0] if isinstance(cd, (list, tuple)) else cd))
+                else:
+                    curve = p.get("curveNumber")
+                    idx = p.get("pointNumber", p.get("pointIndex"))
+                    if (
+                        isinstance(curve, int)
+                        and isinstance(idx, int)
+                        and 0 <= curve < len(trace_ids)
+                        and 0 <= idx < len(trace_ids[curve])
+                    ):
+                        selected_ids.append(trace_ids[curve][idx])
+
             # Empty selection ignored
             if selected_ids:
-                filters["patients"] = selected_ids
+                filters["patients"] = sorted(set(selected_ids))
 
         # Click on the legend of a scatter plot
         elif prop in (
