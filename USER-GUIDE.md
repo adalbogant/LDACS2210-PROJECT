@@ -7,6 +7,7 @@ This software was designed to help explore the METABRIC dataset, containing info
 The app is divided in two tabs:
 1. The clinical profile
 2. The mRNA z-scores visualisation
+
 To switch between them, tap on the wanted tab's name under the title banner.
 
 ## Clinical profile
